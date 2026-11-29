@@ -129,4 +129,14 @@ public class User {
         this.platformRole = PlatformRole.USER;
         this.accountStatus = AccountStatus.ACTIVE;
     }
+
+    // Impedisce all'utente di utilizzare la piattaforma.
+    public void ban() {
+        this.accountStatus = AccountStatus.BANNED;
+    }
+
+    // Riattiva un account precedentemente bannato.
+    public void unban() {
+        this.accountStatus = AccountStatus.ACTIVE;
+    }
 }

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import it.domrita.meevy.resource.service.ResourceService;
 
 import java.util.Optional;
 
@@ -34,6 +35,8 @@ class CalendarGroupSyncTest {
     @Mock private UserRepository userRepository;
     @Mock private CurrentUserIdProvider currentUserIdProvider;
     @Mock private ParticipantService participantService;
+    @Mock
+    private ResourceService resourceService;
 
     private StudyGroupService service;
     private StudyGroup group;
@@ -41,8 +44,14 @@ class CalendarGroupSyncTest {
 
     @BeforeEach
     void setUp() {
-        service = new StudyGroupService(groupRepository, membershipRepository,
-                userRepository, currentUserIdProvider, participantService);
+        service = new StudyGroupService(
+                groupRepository,
+                membershipRepository,
+                userRepository,
+                currentUserIdProvider,
+                participantService,
+                resourceService
+        );
         group = CalendarTestData.group();
         currentUser = CalendarTestData.user(CREATOR_ID);
     }

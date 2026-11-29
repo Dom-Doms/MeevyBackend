@@ -14,6 +14,8 @@ import it.domrita.meevy.subject.model.Subject;
 import it.domrita.meevy.subject.repository.SubjectRepository;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
+import it.domrita.meevy.group.repository.StudyGroupRepository;
+import it.domrita.meevy.group.repository.GroupMembershipRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,6 +80,11 @@ class ResourceServiceTest {
 
     @Mock
     private PlatformTransactionManager transactionManager;
+    @Mock
+    private StudyGroupRepository studyGroupRepository;
+
+    @Mock
+    private GroupMembershipRepository groupMembershipRepository;
 
     private ResourceService resourceService;
 
@@ -89,7 +96,9 @@ class ResourceServiceTest {
                 subjectRepository,
                 currentUserIdProvider,
                 storageService,
-                transactionManager
+                transactionManager,
+                studyGroupRepository,
+                groupMembershipRepository
         );
     }
 

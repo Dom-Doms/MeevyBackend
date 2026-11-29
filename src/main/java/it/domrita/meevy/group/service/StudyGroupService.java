@@ -11,6 +11,7 @@ import it.domrita.meevy.group.repository.GroupMembershipRepository;
 import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
 import it.domrita.meevy.calendar.service.ParticipantService;
+import it.domrita.meevy.resource.service.ResourceService;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
@@ -33,6 +34,7 @@ public class StudyGroupService {
     private final UserRepository userRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
     private final ParticipantService participantService;
+    private final ResourceService resourceService;
 
     // Crea il gruppo e iscrive il creatore come OWNER.
     public StudyGroupResponse createGroup(StudyGroupRequest request) {
@@ -110,7 +112,7 @@ public class StudyGroupService {
         return toGroupResponse(membership);
     }
 
-    // Elimina il gruppo e le relative appartenenze.
+    // Elimina il gruppo e prepara la rimozione dei suoi documenti.
     public void deleteGroup(Long groupId) {
 
         Long userId = currentUserIdProvider.getCurrentUserId();
@@ -122,6 +124,15 @@ public class StudyGroupService {
 
         requireOwner(membership);
 
+        /*
+         * Recuperiamo le chiavi dei documenti fisici.
+         * Verranno eliminati soltanto dopo il commit,
+         * se la cancellazione del gruppo avrà successo.
+         */
+        resourceService.beforeDelateFiles(groupId);
+
+        // Il database elimina anche i metadati dei documenti
+        // tramite la foreign key con ON DELETE CASCADE.
         studyGroupRepository.delete(group);
     }
 

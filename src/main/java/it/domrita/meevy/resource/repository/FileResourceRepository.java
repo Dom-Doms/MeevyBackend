@@ -3,6 +3,8 @@ package it.domrita.meevy.resource.repository;
 
 import it.domrita.meevy.resource.model.FileResource;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,5 +27,26 @@ public interface FileResourceRepository
     Optional<FileResource> findByIdAndOwnerUser_Id(
             Long id,
             Long userId
+    );
+
+    // Recupera i documenti di un gruppo, dal più recente.
+    List<FileResource> findAllByGroup_IdOrderByCreatedAtDesc(
+            Long groupId
+    );
+
+    // Cerca un documento verificando che appartenga al gruppo.
+    Optional<FileResource> findByIdAndGroup_Id(
+            Long id,
+            Long groupId
+    );
+
+    // Recupera le chiavi dei file fisici prima di eliminare il gruppo.
+    @Query("""
+        SELECT r.storageKey
+        FROM FileResource r
+        WHERE r.group.id = :groupId
+        """)
+    List<String> findStorageKeysByGroupId(
+            @Param("groupId") Long groupId
     );
 }

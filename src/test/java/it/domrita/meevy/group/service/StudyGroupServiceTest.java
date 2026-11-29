@@ -11,6 +11,7 @@ import it.domrita.meevy.group.repository.GroupMembershipRepository;
 import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
 import it.domrita.meevy.calendar.service.ParticipantService;
+import it.domrita.meevy.resource.service.ResourceService;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
@@ -50,6 +51,8 @@ public class StudyGroupServiceTest {
     private CurrentUserIdProvider currentUserIdProvider;
     @Mock
     private ParticipantService participantService;
+    @Mock
+    private ResourceService resourceService;
 
     @InjectMocks
     private StudyGroupService studyGroupService;
@@ -120,6 +123,7 @@ public class StudyGroupServiceTest {
 
         verify(studyGroupRepository).save(groupCaptor.capture());
         verify(groupMembershipRepository).save(membershipCaptor.capture());
+        verify(resourceService).beforeDelateFiles(groupId);
 
         StudyGroup savedGroup = groupCaptor.getValue();
         GroupMembership savedMembership = membershipCaptor.getValue();
