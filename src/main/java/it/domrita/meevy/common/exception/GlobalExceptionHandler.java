@@ -7,6 +7,7 @@ import it.domrita.meevy.pomodoro.personal.exception.PersonalPomodoroAlreadyActiv
 import it.domrita.meevy.pomodoro.personal.exception.PersonalPomodoroInvalidStateException;
 import it.domrita.meevy.checklist.exception.ChecklistItemNotFoundException;
 import it.domrita.meevy.chat.exception.InvalidGroupMessageException;
+import it.domrita.meevy.calendar.exception.EventNotFoundException;
 
 import it.domrita.meevy.auth.exception.InvalidRefreshTokenException;
 import org.springframework.core.Ordered;
@@ -415,5 +416,18 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /*
+     * CALENDAR
+     */
 
+    @ExceptionHandler(EventNotFoundException.class)
+    public ProblemDetail handleEventNotFound(
+            EventNotFoundException ex
+    ) {
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "EVENT_NOT_FOUND",
+                ex.getMessage()
+        );
+    }
 }

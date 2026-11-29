@@ -3,6 +3,12 @@ package it.domrita.meevy.calendar.service;
 
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
 
+import it.domrita.meevy.calendar.dto.EventResponse;
+import it.domrita.meevy.calendar.exception.EventNotFoundException;
+import it.domrita.meevy.calendar.repository.EventRepository;
+
+import java.time.Instant;
+
 import it.domrita.meevy.calendar.dto.EventRequest;
 import it.domrita.meevy.calendar.model.GroupCalendarEvent;
 import it.domrita.meevy.calendar.role.EventType;
@@ -15,6 +21,14 @@ import it.domrita.meevy.group.repository.StudyGroupRepository;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
+
+import it.domrita.meevy.calendar.dto.EventUpdateRequest;
+import it.domrita.meevy.calendar.repository.ParticipantRepository;
+import it.domrita.meevy.calendar.role.ParticipantStatus;
+
+import it.domrita.meevy.group.exception.GroupAccessDeniedException;
+import it.domrita.meevy.group.model.GroupMembership;
+import it.domrita.meevy.group.role.GroupRole;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -33,7 +47,9 @@ public class CalendarService {
 
     private final StudyGroupRepository groupRepository;
     private final GroupMembershipRepository membershipRepository;
+    private final EventRepository eventRepository;
     private final UserRepository userRepository;
+    private final ParticipantRepository participantRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
 
     //Spring fornisce tutte le implementazioni dell'interfaccia CreationStrategy.
@@ -43,12 +59,16 @@ public class CalendarService {
             StudyGroupRepository groupRepository,
             GroupMembershipRepository membershipRepository,
             UserRepository userRepository,
-            CurrentUserIdProvider currentUserIdProvider
+            CurrentUserIdProvider currentUserIdProvider,
+            ParticipantRepository participantRepository,
+            EventRepository eventRepository
     ) {
         this.groupRepository = groupRepository;
         this.membershipRepository = membershipRepository;
         this.userRepository = userRepository;
         this.currentUserIdProvider = currentUserIdProvider;
+        this.eventRepository = eventRepository;
+        this.participantRepository = participantRepository;
 
         this.strategies = new EnumMap<>(EventType.class);
 
@@ -82,12 +102,7 @@ public class CalendarService {
         StudyGroup group = groupRepository.findByIdForUpdate(groupId)
                 .orElseThrow(() -> new GroupNotFoundException(groupId));
 
-        if (!membershipRepository.existsByGroup_IdAndUser_Id(
-                groupId,
-                userId
-        )) {
-            throw new GroupNotFoundException(groupId);
-        }
+        requireMembership(groupId, userId);
 
         User creator = userRepository.findById(userId)
                 .orElseThrow(() -> new BadCredentialsException(
@@ -103,6 +118,196 @@ public class CalendarService {
             );
         }
 
-        return strategy.create(group, creator, request);
+        try {
+            return strategy.create(group, creator, request);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    ex.getMessage(),
+                    ex
+            );
+        }
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<EventResponse> getEvents(
+            Long groupId,
+            Instant start,
+            Instant end
+    ) {
+
+        // L'intervallo deve avere una durata positiva.
+        if (start == null || end == null || !start.isBefore(end)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "L'intervallo di date non è valido."
+            );
+        }
+
+        Long userId = currentUserIdProvider.getCurrentUserId();
+
+        // Soltanto i membri del gruppo possono consultare il calendario.
+        requireMembership(groupId, userId);
+
+        return eventRepository.findInRange(groupId, start, end)
+                .stream()
+                .map(EventResponse::from)
+                .toList();
+    }
+
+
+    @Transactional(readOnly = true)
+    public EventResponse getEvent(Long groupId, Long eventId) {
+
+        Long userId = currentUserIdProvider.getCurrentUserId();
+
+        // Verifica che l'utente possa accedere al gruppo.
+        requireMembership(groupId, userId);
+
+        GroupCalendarEvent event = eventRepository
+                .findByIdAndGroup_IdAndDeletedAtIsNull(eventId, groupId)
+                .orElseThrow(() -> new EventNotFoundException(eventId));
+
+        return EventResponse.from(event);
+    }
+
+
+    private GroupMembership requireMembership(Long groupId, Long userId) {
+
+        return membershipRepository
+                .findByGroup_IdAndUser_Id(groupId, userId)
+                .orElseThrow(() -> new GroupNotFoundException(groupId));
+    }
+
+    @Transactional
+    public EventResponse updateEvent(
+            Long groupId,
+            Long eventId,
+            EventUpdateRequest request
+    ) {
+
+        Long userId = currentUserIdProvider.getCurrentUserId();
+
+        // Manteniamo lo stesso ordine dei lock delle altre operazioni.
+        groupRepository.findByIdForUpdate(groupId)
+                .orElseThrow(() -> new GroupNotFoundException(groupId));
+
+        requireMembership(groupId, userId);
+
+        // Blocca l'evento durante la modifica.
+        GroupCalendarEvent event = lockEvent(groupId, eventId);
+
+        // Soltanto il creatore può modificare i dettagli.
+        if (!event.getCreator().getId().equals(userId)) {
+            throw new GroupAccessDeniedException(
+                    "Solo il creatore può modificare l'evento."
+            );
+        }
+
+        requireSupportedType(event);
+
+        /*
+         * Per le sessioni in presenza, il nuovo limite
+         * non può essere inferiore agli iscritti attuali.
+         */
+        if (event.getType() == EventType.IN_PRESENCE_SESSION
+                && request.participantLimit() != null
+                && request.participantLimit() > 0) {
+
+            long joined = participantRepository.countByEvent_IdAndStatus(
+                    eventId,
+                    ParticipantStatus.JOINED
+            );
+
+            if (request.participantLimit() < joined) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Il limite non può essere inferiore al numero degli iscritti."
+                );
+            }
+        }
+
+        // Riutilizziamo le validazioni già presenti nell'entità.
+        try {
+            event.updateDetails(
+                    request.title(),
+                    request.description(),
+                    request.location(),
+                    request.scheduledStartAt(),
+                    request.scheduledEndAt(),
+                    request.participantLimit()
+            );
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    ex.getMessage(),
+                    ex
+            );
+        }
+
+        // Il flush applica @PreUpdate prima di costruire la risposta, aggiornando anche updatedAt.
+
+        eventRepository.flush();
+
+        return EventResponse.from(event);
+    }
+
+    @Transactional
+    public void deleteEvent(Long groupId, Long eventId) {
+
+        Long userId = currentUserIdProvider.getCurrentUserId();
+
+        // Sincronizza l'operazione con le modifiche alle membership.
+        groupRepository.findByIdForUpdate(groupId)
+                .orElseThrow(() -> new GroupNotFoundException(groupId));
+
+        GroupMembership membership = requireMembership(groupId, userId);
+
+        GroupCalendarEvent event = lockEvent(groupId, eventId);
+
+        boolean creator = event.getCreator().getId().equals(userId);
+
+        GroupRole role = membership.getRole();
+
+        boolean moderator = role == GroupRole.OWNER
+                || role == GroupRole.MODERATOR;
+
+        // Il creatore può eliminare; OWNER e MODERATOR possono moderare.
+        if (!creator && !moderator) {
+            throw new GroupAccessDeniedException(
+                    "Non hai i permessi per eliminare questo evento."
+            );
+        }
+
+        requireSupportedType(event);
+
+        // Eliminazione logica: non cancelliamo la riga dal database.
+        event.delete(Instant.now());
+    }
+
+    private GroupCalendarEvent lockEvent(Long groupId, Long eventId) {
+
+        GroupCalendarEvent event = eventRepository
+                .findByIdForUpdate(groupId, eventId)
+                .orElseThrow(() -> new EventNotFoundException(eventId));
+
+        if (event.isDeleted()) {
+            throw new EventNotFoundException(eventId);
+        }
+
+        return event;
+    }
+
+    private void requireSupportedType(GroupCalendarEvent event) {
+
+        if (event.getType() != EventType.EVENT
+                && event.getType() != EventType.IN_PRESENCE_SESSION) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Questo tipo di evento non è gestibile da questo modulo."
+            );
+        }
     }
 }
