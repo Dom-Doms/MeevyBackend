@@ -104,7 +104,7 @@ public class GroupInvitationService {
         Long groupId = groupInvitationRepository
                 .findGroupIdByTokenHash(tokenHash)
                 .orElseThrow(InvalidGroupInvitationException::new);
-
+        //blocca il gruppo
         StudyGroup group = studyGroupRepository
                 .findByIdForUpdate(groupId)
                 .orElseThrow(InvalidGroupInvitationException::new);
