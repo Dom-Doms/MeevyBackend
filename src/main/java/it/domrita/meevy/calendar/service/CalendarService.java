@@ -282,6 +282,19 @@ public class CalendarService {
 
         requireSupportedType(event);
 
+        // Una sessione in presenza deve avere una fine futura.
+        // Gli eventi informativi possono invece avere date passate.
+
+        if (event.getType() == EventType.IN_PRESENCE_SESSION
+                && request.scheduledEndAt() != null
+                && !request.scheduledEndAt().isAfter(Instant.now())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "La data di fine della sessione deve essere futura."
+            );
+        }
+
         // Eliminazione logica: non cancelliamo la riga dal database.
         event.delete(Instant.now());
     }

@@ -107,12 +107,15 @@ public class GroupEventParticipant {
      * I controlli su membership, capacità e stato
      * della sessione saranno responsabilità del Service.
      */
+    // Permette di reiscriversi soltanto a chi ha lasciato
+// volontariamente la sessione.
+
     public void rejoin(Instant now) {
         Objects.requireNonNull(now);
 
-        if (status == ParticipantStatus.JOINED) {
+        if (status != ParticipantStatus.LEFT) {
             throw new IllegalStateException(
-                    "L'utente partecipa già alla sessione."
+                    "Solo chi ha lasciato volontariamente la sessione può reiscriversi."
             );
         }
 

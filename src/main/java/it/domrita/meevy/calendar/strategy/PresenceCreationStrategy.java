@@ -46,6 +46,17 @@ public class PresenceCreationStrategy implements CreationStrategy {
             );
         }
 
+        // Non permette di creare una sessione già terminata.
+        // Sono invece ammesse sessioni già iniziate ma ancora in corso.
+
+        if (request.scheduledEndAt() != null
+                && !request.scheduledEndAt().isAfter(Instant.now())) {
+
+            throw new IllegalArgumentException(
+                    "Non è possibile creare una sessione già terminata."
+            );
+        }
+
         GroupCalendarEvent event = new GroupCalendarEvent(
                 group,
                 creator,
