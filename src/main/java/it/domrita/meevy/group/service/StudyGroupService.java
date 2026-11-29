@@ -10,6 +10,7 @@ import it.domrita.meevy.group.model.StudyGroup;
 import it.domrita.meevy.group.repository.GroupMembershipRepository;
 import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
+import it.domrita.meevy.calendar.service.ParticipantService;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
@@ -31,6 +32,7 @@ public class StudyGroupService {
     private final GroupMembershipRepository groupMembershipRepository;
     private final UserRepository userRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
+    private final ParticipantService participantService;
 
     // Crea il gruppo e iscrive il creatore come OWNER.
     public StudyGroupResponse createGroup(StudyGroupRequest request) {
@@ -227,6 +229,9 @@ public class StudyGroupService {
             );
         }
 
+        // Revoca le partecipazioni prima di espellere il membro.
+        participantService.removeGroupSessions(groupId, targetUserId);
+
         groupMembershipRepository.delete(targetMembership);
     }
 
@@ -243,6 +248,9 @@ public class StudyGroupService {
         if (membership.getRole() == GroupRole.OWNER) {
             throw new OwnerCannotLeaveException();
         }
+
+        // Libera i posti delle sessioni prima di abbandonare il gruppo.
+        participantService.leaveGroupSessions(groupId, userId);
 
         groupMembershipRepository.delete(membership);
     }

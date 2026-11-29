@@ -2,6 +2,7 @@
 package it.domrita.meevy.pomodoro.group.model;
 
 import it.domrita.meevy.calendar.role.EventType;
+import it.domrita.meevy.calendar.model.GroupCalendarEvent;
 import it.domrita.meevy.calendar.role.PomodoroStatus;
 import it.domrita.meevy.calendar.role.StartMode;
 import it.domrita.meevy.pomodoro.common.PomodoroSettings;
@@ -15,7 +16,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 @Entity
-@Table(name = "GroupPomodoro")
+@Table(name = "group_pomodoro")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class GroupPomodoro {

@@ -46,7 +46,7 @@ public class EventCreationStrategy implements CreationStrategy {
                 request.location(),
                 request.scheduledStartAt(),
                 request.scheduledEndAt(),
-                null
+                request.participantLimit()
         );
 
         return eventRepository.save(event);
