@@ -74,7 +74,8 @@ public class FlashcardControllerTest {
                 "cos'è MVC?",
                 "Model View Controller",
                 now,
-                now
+                now,
+                0L
         );
     }
 
@@ -344,7 +345,9 @@ public class FlashcardControllerTest {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "cos'è il polimorfismo?",
-                "è la possibilità di assumere comportamenti differenti"
+                "è la possibilità di assumere comportamenti differenti",
+                null,
+                null
         );
 
         Instant createdAt = Instant.parse("2026-11-10T10:00:00Z");
@@ -356,7 +359,8 @@ public class FlashcardControllerTest {
                 request.question(),
                 request.answer(),
                 createdAt,
-                updatedAt
+                updatedAt,
+                1L
         );
 
         when(flashcardService.updateFlashcard(FLASHCARD_ID, request))
@@ -404,7 +408,9 @@ public class FlashcardControllerTest {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "cos'è il polimorfismo?",
-                "è la possibilità di assumere comportamenti differenti"
+                "è la possibilità di assumere comportamenti differenti",
+                null,
+                null
         );
 
         when(flashcardService.updateFlashcard(FLASHCARD_ID, request))
