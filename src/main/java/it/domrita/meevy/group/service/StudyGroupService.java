@@ -2,7 +2,7 @@
 package it.domrita.meevy.group.service;
 
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
-
+import it.domrita.meevy.flashcard.repository.FlashcardShareRepository;
 import it.domrita.meevy.group.dto.*;
 import it.domrita.meevy.group.exception.*;
 import it.domrita.meevy.group.model.GroupMembership;
@@ -35,6 +35,7 @@ public class StudyGroupService {
     private final CurrentUserIdProvider currentUserIdProvider;
     private final ParticipantService participantService;
     private final ResourceService resourceService;
+    private final FlashcardShareRepository shareRepo;
 
     // Crea il gruppo e iscrive il creatore come OWNER.
     public StudyGroupResponse createGroup(StudyGroupRequest request) {
@@ -240,9 +241,13 @@ public class StudyGroupService {
             );
         }
 
-        // Revoca le partecipazioni prima di espellere il membro.
+        //Revoca le partecipazioni del membro alle sessioni
         participantService.removeGroupSessions(groupId, targetUserId);
 
+        //EEliminiamo le flashcard che il membro aveva condiviso con il gruppo
+        shareRepo.deleteByGroupAndUser(groupId, targetUserId);
+
+        //Eliminiamo il membro dal gruppo
         groupMembershipRepository.delete(targetMembership);
     }
 
@@ -260,9 +265,13 @@ public class StudyGroupService {
             throw new OwnerCannotLeaveException();
         }
 
-        // Libera i posti delle sessioni prima di abbandonare il gruppo.
+        //Libera i posti delle sessioni prima di uscire dal gruppo
         participantService.leaveGroupSessions(groupId, userId);
 
+        //Eliminiamo le flashcard condivise dall'utente con questo gruppo
+        shareRepo.deleteByGroupAndUser(groupId, userId);
+
+        //Eliminiamo l'appartenenza al gruppo
         groupMembershipRepository.delete(membership);
     }
 
