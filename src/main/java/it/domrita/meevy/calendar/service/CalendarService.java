@@ -207,10 +207,21 @@ public class CalendarService {
 
         requireSupportedType(event);
 
-        /*
-         * Per le sessioni in presenza, il nuovo limite
-         * non può essere inferiore agli iscritti attuali.
-         */
+        // Impedisce di impostare una data di fine già trascorsa
+        // per le sessioni in presenza.
+
+        if (event.getType() == EventType.IN_PRESENCE_SESSION
+                && request.scheduledEndAt() != null
+                && !request.scheduledEndAt().isAfter(Instant.now())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "La data di fine della sessione deve essere futura."
+            );
+        }
+
+        //Per le sessioni in presenza, il nuovo limiti non può essere inferiore agli iscritti attuali.
+
         if (event.getType() == EventType.IN_PRESENCE_SESSION
                 && request.participantLimit() != null
                 && request.participantLimit() > 0) {
@@ -282,18 +293,7 @@ public class CalendarService {
 
         requireSupportedType(event);
 
-        // Una sessione in presenza deve avere una fine futura.
-        // Gli eventi informativi possono invece avere date passate.
 
-        if (event.getType() == EventType.IN_PRESENCE_SESSION
-                && request.scheduledEndAt() != null
-                && !request.scheduledEndAt().isAfter(Instant.now())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "La data di fine della sessione deve essere futura."
-            );
-        }
 
         // Eliminazione logica: non cancelliamo la riga dal database.
         event.delete(Instant.now());

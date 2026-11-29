@@ -10,6 +10,7 @@ import it.domrita.meevy.group.model.StudyGroup;
 import it.domrita.meevy.group.repository.GroupMembershipRepository;
 import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
+import it.domrita.meevy.calendar.service.ParticipantService;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
@@ -47,6 +48,8 @@ public class StudyGroupServiceTest {
 
     @Mock
     private CurrentUserIdProvider currentUserIdProvider;
+    @Mock
+    private ParticipantService participantService;
 
     @InjectMocks
     private StudyGroupService studyGroupService;

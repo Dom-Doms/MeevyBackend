@@ -12,6 +12,7 @@ import it.domrita.meevy.group.role.GroupRole;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
+import it.domrita.meevy.calendar.service.ParticipantService;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,6 +83,8 @@ public class GroupInvitationConcurrencyIntegrationTest {
 
     @MockitoBean
     private CurrentUserIdProvider currentUserIdProvider;
+    @MockitoBean
+    private ParticipantService participantService;
 
     //Ogni thread deve avere il proprio utente autenticato
     private final ThreadLocal<Long> currentUser =
