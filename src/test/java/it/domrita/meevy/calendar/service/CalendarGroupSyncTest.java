@@ -11,6 +11,7 @@ import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
 import it.domrita.meevy.group.service.StudyGroupService;
 import it.domrita.meevy.user.model.User;
+import it.domrita.meevy.flashcard.repository.FlashcardShareRepository;
 import it.domrita.meevy.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,8 @@ class CalendarGroupSyncTest {
     @Mock private ParticipantService participantService;
     @Mock
     private ResourceService resourceService;
-
+    @Mock
+    private FlashcardShareRepository shareRepo;
     private StudyGroupService service;
     private StudyGroup group;
     private User currentUser;
@@ -50,12 +52,13 @@ class CalendarGroupSyncTest {
                 userRepository,
                 currentUserIdProvider,
                 participantService,
-                resourceService
+                resourceService,
+                shareRepo
         );
+
         group = CalendarTestData.group();
         currentUser = CalendarTestData.user(CREATOR_ID);
     }
-
     private void prepareMember(GroupRole role) {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
         when(groupRepository.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.of(group));

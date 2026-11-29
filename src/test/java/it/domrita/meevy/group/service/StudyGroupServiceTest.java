@@ -2,7 +2,7 @@
 package it.domrita.meevy.group.service;
 
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
-
+import it.domrita.meevy.flashcard.repository.FlashcardShareRepository;
 import it.domrita.meevy.group.dto.*;
 import it.domrita.meevy.group.exception.*;
 import it.domrita.meevy.group.model.GroupMembership;
@@ -53,7 +53,8 @@ public class StudyGroupServiceTest {
     private ParticipantService participantService;
     @Mock
     private ResourceService resourceService;
-
+    @Mock
+    private FlashcardShareRepository shareRepo;
     @InjectMocks
     private StudyGroupService studyGroupService;
 
@@ -123,7 +124,7 @@ public class StudyGroupServiceTest {
 
         verify(studyGroupRepository).save(groupCaptor.capture());
         verify(groupMembershipRepository).save(membershipCaptor.capture());
-        verify(resourceService).beforeDelateFiles(groupId);
+
 
         StudyGroup savedGroup = groupCaptor.getValue();
         GroupMembership savedMembership = membershipCaptor.getValue();
@@ -476,6 +477,7 @@ public class StudyGroupServiceTest {
         studyGroupService.deleteGroup(groupId);
 
         verify(studyGroupRepository).findByIdForUpdate(groupId);
+        verify(resourceService).beforeDelateFiles(groupId);
         verify(studyGroupRepository).delete(group);
     }
 
@@ -775,7 +777,7 @@ public class StudyGroupServiceTest {
                 .thenReturn(Optional.of(member));
 
         studyGroupService.removeMember(groupId, memberId);
-
+        verify(shareRepo).deleteByGroupAndUser(groupId, memberId);
         verify(groupMembershipRepository).delete(member);
         verify(groupMembershipRepository, never()).delete(owner);
     }
@@ -804,7 +806,7 @@ public class StudyGroupServiceTest {
                 .thenReturn(Optional.of(moderator));
 
         studyGroupService.removeMember(groupId, moderatorId);
-
+        verify(shareRepo).deleteByGroupAndUser(groupId, moderatorId);
         verify(groupMembershipRepository).delete(moderator);
     }
 
@@ -832,7 +834,7 @@ public class StudyGroupServiceTest {
                 .thenReturn(Optional.of(member));
 
         studyGroupService.removeMember(groupId, memberId);
-
+        verify(shareRepo).deleteByGroupAndUser(groupId, memberId);
         verify(groupMembershipRepository).delete(member);
     }
 
@@ -998,7 +1000,7 @@ public class StudyGroupServiceTest {
         prepareLockedGroup(group, member);
 
         studyGroupService.leaveGroup(groupId);
-
+        verify(shareRepo).deleteByGroupAndUser(groupId, userId);
         verify(groupMembershipRepository).delete(member);
     }
 
@@ -1041,7 +1043,8 @@ public class StudyGroupServiceTest {
                 OwnerCannotLeaveException.class,
                 () -> studyGroupService.leaveGroup(groupId)
         );
-
+        //Se il proprietario non può uscire, non eliminiamo le sue condivisioni
+        verify(shareRepo, never()).deleteByGroupAndUser(anyLong(), anyLong());
         verify(groupMembershipRepository, never())
                 .delete(any(GroupMembership.class));
     }
