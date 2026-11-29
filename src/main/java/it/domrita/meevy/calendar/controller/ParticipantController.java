@@ -49,4 +49,18 @@ public class ParticipantController {
                 participantService.getParticipants(groupId, eventId)
         );
     }
+
+    // Rimuove un partecipante dalla sessione.
+// I permessi vengono verificati dal Service.
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> removeParticipant(
+            @PathVariable Long groupId,
+            @PathVariable Long eventId,
+            @PathVariable Long userId
+    ) {
+        participantService.remove(groupId, eventId, userId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -16,6 +16,9 @@ import it.domrita.meevy.group.model.GroupMembership;
 import it.domrita.meevy.group.repository.GroupMembershipRepository;
 import it.domrita.meevy.group.repository.StudyGroupRepository;
 
+import it.domrita.meevy.group.exception.GroupAccessDeniedException;
+import it.domrita.meevy.group.role.GroupRole;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -50,6 +53,8 @@ public class ParticipantService {
         GroupMembership membership = requireMembership(groupId, userId);
 
         GroupCalendarEvent event = lockEvent(groupId, eventId);
+        // Le iscrizioni gestite qui riguardano solo le sessioni in presenza.
+        requirePresence(event);
 
         Optional<GroupEventParticipant> existing =
                 participantRepository.findByEvent_IdAndUser_Id(
@@ -58,8 +63,34 @@ public class ParticipantService {
                 );
 
         // Se è già iscritto, non creiamo una seconda partecipazione.
-        if (existing.isPresent() && existing.get().isJoined()) {
-            return ParticipantResponse.from(existing.get());
+        if (existing.isPresent()) {
+
+            GroupEventParticipant participant = existing.get();
+
+            // Un utente già iscritto non occupa un secondo posto.
+            if (participant.isJoined()) {
+                return ParticipantResponse.from(participant);
+            }
+
+            // Chi è stato rimosso non può reiscriversi autonomamente.
+            if (participant.getStatus() == ParticipantStatus.REMOVED) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Sei stato rimosso da questa sessione."
+                );
+            }
+        }
+
+        // Consente l'iscrizione anche a sessione iniziata,
+        // ma non dopo il suo orario di fine.
+
+        Instant now = Instant.now();
+
+        if (!now.isBefore(event.getScheduledEndAt())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "La sessione è già terminata."
+            );
         }
 
         long joined = participantRepository.countByEvent_IdAndStatus(
@@ -73,8 +104,6 @@ public class ParticipantService {
                     "La sessione ha raggiunto il limite di partecipanti."
             );
         }
-
-        Instant now = Instant.now();
 
         GroupEventParticipant participant;
 
@@ -123,6 +152,59 @@ public class ParticipantService {
         }
 
         participant.get().leave(Instant.now());
+    }
+
+    // Rimuove un partecipante da una sessione in presenza.
+// Possono farlo il creatore della sessione, l'OWNER e i MODERATOR.
+
+    @Transactional
+    public void remove(
+            Long groupId,
+            Long eventId,
+            Long targetUserId
+    ) {
+        Long userId = currentUserIdProvider.getCurrentUserId();
+
+        lockGroup(groupId);
+
+        GroupMembership membership = requireMembership(groupId, userId);
+
+        GroupCalendarEvent event = lockEvent(groupId, eventId);
+
+        requirePresence(event);
+
+        boolean creator = event.getCreator().getId().equals(userId);
+
+        GroupRole role = membership.getRole();
+
+        boolean moderator = role == GroupRole.OWNER
+                || role == GroupRole.MODERATOR;
+
+        if (!creator && !moderator) {
+            throw new GroupAccessDeniedException(
+                    "Non hai i permessi per rimuovere partecipanti."
+            );
+        }
+
+        // Per uscire personalmente si usa l'endpoint dedicato.
+        if (userId.equals(targetUserId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Per abbandonare la sessione utilizza l'apposita funzionalità."
+            );
+        }
+
+        GroupEventParticipant participant = participantRepository
+                .findByEvent_IdAndUser_Id(eventId, targetUserId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Partecipante non trovato."
+                ));
+
+        // Se è già uscito o è stato rimosso, non facciamo nulla.
+        if (participant.isJoined()) {
+            participant.remove(Instant.now());
+        }
     }
 
     @Transactional(readOnly = true)
