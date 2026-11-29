@@ -3,6 +3,7 @@ package it.domrita.meevy.admin.service;
 import it.domrita.meevy.admin.dto.AdminUserResponse;
 import it.domrita.meevy.admin.dto.AdminUsersPageResponse;
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
+import it.domrita.meevy.auth.repository.RefreshTokenRepository;
 import it.domrita.meevy.role.AccountStatus;
 import it.domrita.meevy.role.PlatformRole;
 import it.domrita.meevy.user.model.User;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -28,6 +30,7 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     // Verifica che l'utente autenticato sia un amministratore attivo.
     private void requireActiveAdmin() {
@@ -94,14 +97,7 @@ public class AdminService {
         // Convertiamo le Entity nei DTO destinati al frontend.
         List<AdminUserResponse> users = result.getContent()
                 .stream()
-                .map(user -> new AdminUserResponse(
-                        user.getId(),
-                        user.getEmail(),
-                        user.getFirstName(),
-                        user.getLastName(),
-                        user.getAccountStatus(),
-                        user.getCreatedAt()
-                ))
+                .map(this::toAdminUserResponse)
                 .toList();
 
         return new AdminUsersPageResponse(
@@ -144,6 +140,81 @@ public class AdminService {
                 activeUsers,
                 bannedUsers,
                 suspendedUsers
+        );
+    }
+
+
+
+    // Modifica lo stato di un account tra ACTIVE e BANNED.
+    @Transactional
+    public AdminUserResponse updateUserStatus(
+            Long userId,
+            AccountStatus newStatus
+    ) {
+
+        requireActiveAdmin();
+
+        // Permettiamo soltanto ban e unban.
+        if (newStatus != AccountStatus.ACTIVE
+                && newStatus != AccountStatus.BANNED) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Stato dell'account non consentito."
+            );
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Utente non trovato."
+                ));
+
+        // Non permettiamo di modificare gli amministratori.
+        // Questo impedisce anche il ban di se stessi.
+        if (user.getPlatformRole() != PlatformRole.USER) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Non è possibile modificare un amministratore."
+            );
+        }
+
+        // La gestione delle sospensioni non è prevista.
+        if (user.getAccountStatus() == AccountStatus.SUSPENDED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Non è possibile modificare un account sospeso."
+            );
+        }
+
+        if (newStatus == AccountStatus.BANNED) {
+
+            user.ban();
+
+            // Revochiamo le sessioni di refresh dell'utente.
+            refreshTokenRepository.revokeAllByUser(
+                    user,
+                    Instant.now()
+            );
+
+        } else {
+
+            user.unban();
+        }
+
+        return toAdminUserResponse(user);
+    }
+
+    // Converte un utente nei dati visualizzabili dall'amministratore.
+    private AdminUserResponse toAdminUserResponse(User user) {
+
+        return new AdminUserResponse(
+                user.getId(),
+                user.getEmail(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getAccountStatus(),
+                user.getCreatedAt()
         );
     }
 }
