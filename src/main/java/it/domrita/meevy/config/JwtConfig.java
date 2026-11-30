@@ -6,6 +6,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
+import it.domrita.meevy.user.role.AccountStatus;
+import it.domrita.meevy.user.repository.UserRepository;
+
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -59,15 +66,52 @@ public class JwtConfig {
     @Bean
     public JwtDecoder jwtDecoder(
             SecretKey jwtSecretKey,
-            @Value("${meevy.security.jwt.issuer}") String issuer
+            @Value("${meevy.security.jwt.issuer}") String issuer,
+            UserRepository userRepository
     ) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withSecretKey(jwtSecretKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
 
+        //decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
+        // Verifica che il proprietario del JWT esista
+// e abbia ancora un account attivo.
+        OAuth2TokenValidator<Jwt> accountValidator = jwt -> {
+
+            try {
+                Long userId = Long.valueOf(jwt.getSubject());
+
+                boolean active = userId > 0 && userRepository.findById(userId)
+                        .filter(user ->
+                                user.getAccountStatus() == AccountStatus.ACTIVE
+                        )
+                        .isPresent();
+
+                if (active) {
+                    return OAuth2TokenValidatorResult.success();
+                }
+
+            } catch (NumberFormatException ex) {
+                // Un identificativo non valido rende il token inutilizzabile.
+            }
+
+            return OAuth2TokenValidatorResult.failure(
+                    new OAuth2Error(
+                            "invalid_token",
+                            "Account non attivo o inesistente.",
+                            null
+                    )
+            );
+        };
+
+        // Manteniamo i controlli di firma, scadenza e issuer,
+        // aggiungendo la verifica dello stato dell'account.
         decoder.setJwtValidator(
-                JwtValidators.createDefaultWithIssuer(issuer)
+                new DelegatingOAuth2TokenValidator<>(
+                        JwtValidators.createDefaultWithIssuer(issuer),
+                        accountValidator
+                )
         );
 
         return decoder;

@@ -14,6 +14,8 @@ import it.domrita.meevy.subject.model.Subject;
 import it.domrita.meevy.subject.repository.SubjectRepository;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
+import it.domrita.meevy.group.repository.StudyGroupRepository;
+import it.domrita.meevy.group.repository.GroupMembershipRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,9 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+
+import it.domrita.meevy.group.exception.GroupNotFoundException;
+
 
 @ExtendWith(MockitoExtension.class)
 class ResourceServiceTest {
@@ -78,6 +83,11 @@ class ResourceServiceTest {
 
     @Mock
     private PlatformTransactionManager transactionManager;
+    @Mock
+    private StudyGroupRepository studyGroupRepository;
+
+    @Mock
+    private GroupMembershipRepository groupMembershipRepository;
 
     private ResourceService resourceService;
 
@@ -89,7 +99,9 @@ class ResourceServiceTest {
                 subjectRepository,
                 currentUserIdProvider,
                 storageService,
-                transactionManager
+                transactionManager,
+                studyGroupRepository,
+                groupMembershipRepository
         );
     }
 
@@ -731,6 +743,53 @@ class ResourceServiceTest {
 
         verifyNoInteractions(storageService);
     }
+
+    @Test
+    void uploadAsUser_usaIdentitaEsplicitaSenzaJwt() {
+        User user = mock(User.class);
+
+        when(userRepository.findById(USER_ID))
+                .thenReturn(Optional.of(user));
+
+        when(storageService.save(any(InputStream.class)))
+                .thenReturn(STORAGE_KEY);
+
+        mockTransaction();
+        mockSuccessfulSave();
+
+        ResourceResponse result = resourceService.uploadAsUser(
+                validFile(),
+                null,
+                USER_ID
+        );
+
+        assertEquals(RESOURCE_ID, result.id());
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoInteractions(currentUserIdProvider);
+    }
+
+    @Test
+    void validateBatchDestination_rifiutaUtenteNonMembro() {
+        when(groupMembershipRepository
+                .findByGroup_IdAndUser_Id(4L, USER_ID))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                GroupNotFoundException.class,
+                () -> resourceService.validateBatchDestination(
+                        USER_ID,
+                        null,
+                        4L
+                )
+        );
+
+        verifyNoInteractions(
+                storageService,
+                resourceRepository
+        );
+    }
+
 
     @Test
     void delete_erroreFilesystemGeneraEccezione() {

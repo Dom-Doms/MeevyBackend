@@ -1,4 +1,4 @@
-package it.domrita.meevy.role;
+package it.domrita.meevy.user.role;
 
 /*
  * Stato globale dell'account.

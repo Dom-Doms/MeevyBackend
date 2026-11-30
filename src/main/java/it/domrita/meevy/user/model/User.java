@@ -3,8 +3,8 @@ package it.domrita.meevy.user.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import it.domrita.meevy.role.PlatformRole ;
-import it.domrita.meevy.role.AccountStatus ;
+import it.domrita.meevy.user.role.PlatformRole;
+import it.domrita.meevy.user.role.AccountStatus;
 import java.time.Instant;
 
 @Entity
@@ -127,6 +127,16 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
         this.platformRole = PlatformRole.USER;
+        this.accountStatus = AccountStatus.ACTIVE;
+    }
+
+    // Impedisce all'utente di utilizzare la piattaforma.
+    public void ban() {
+        this.accountStatus = AccountStatus.BANNED;
+    }
+
+    // Riattiva un account precedentemente bannato.
+    public void unban() {
         this.accountStatus = AccountStatus.ACTIVE;
     }
 }

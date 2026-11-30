@@ -9,6 +9,7 @@ import it.domrita.meevy.subject.model.Subject;
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
+import it.domrita.meevy.subject.dto.SubjectProgressResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -95,6 +96,14 @@ public class SubjectService {
         subjectRepository.delete(subject);
     }
 
+    // Recupera il completamento delle materie appartenenti all'utente corrente.
+    @Transactional(readOnly = true)
+    public List<SubjectProgressResponse> getAllSubjectProgress() {
+
+        Long userId = currentUserIdProvider.getCurrentUserId();
+
+        return subjectRepository.findProgressByUserId(userId);
+    }
 
     //Converte un Entity in un DTO, ovvero riceve un oggetto Subject contenuto nel backend e lo
     //trasforma in un SubjectResponse contenente solo le informazioni utili che vogliamo inviare a Flutter

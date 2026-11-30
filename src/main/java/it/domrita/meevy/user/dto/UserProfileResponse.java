@@ -1,8 +1,8 @@
 
 package it.domrita.meevy.user.dto;
 
-import it.domrita.meevy.role.AccountStatus;
-import it.domrita.meevy.role.PlatformRole;
+import it.domrita.meevy.user.role.AccountStatus;
+import it.domrita.meevy.user.role.PlatformRole;
 
 /*
  * Rappresenta le informazioni del profilo

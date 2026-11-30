@@ -18,6 +18,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import it.domrita.meevy.flashcard.exception.FlashcardNotFoundException;
 import java.util.List;
+import it.domrita.meevy.common.security.OpaqueTokenGenerator;
+import it.domrita.meevy.flashcard.model.FlashcardEditLease;
+import it.domrita.meevy.flashcard.repository.FlashcardEditLeaseRepository;
+import it.domrita.meevy.flashcard.repository.FlashcardShareRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +35,8 @@ public class FlashcardService {
     private final SubjectRepository subjectRepository;
     private final UserRepository userRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
+    private final FlashcardShareRepository shareRepo;
+    private final FlashcardEditLeaseRepository leaseRepo;
 
 
     public FlashcardResponse createFlashcard(FlashcardRequest request) {
@@ -96,9 +105,66 @@ public class FlashcardService {
 
         Long userId = currentUserIdProvider.getCurrentUserId();
 
-        Flashcard flashcard = flashcardRepository
-                .findByIdAndUser_Id(id, userId)
+        //Blocchiamo la flashcard mentre viene modificata
+        Flashcard flashcard = flashcardRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new FlashcardNotFoundException(id));
+
+
+        if (!flashcard.getUser().getId().equals(userId)) {
+            throw new FlashcardNotFoundException(id);
+        }
+
+        Instant now = Instant.now();
+
+        FlashcardEditLease lease = leaseRepo.findById(id).orElse(null);
+
+        //Controlliamo se la flashcard è condivisa con qualche gruppo
+        boolean shared = !shareRepo.findAllByFlashcard_Id(id).isEmpty();
+
+        boolean active = lease != null && !lease.isExpired(now);
+
+        //Controlliamo che la versione inviata sia quella attuale
+        if (request.version() != null
+                && !request.version().equals(flashcard.getVersion())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "La flashcard è stata modificata da un altro utente"
+            );
+        }
+
+        //Se è condivisa o occupata, serve una sessione valida
+        if (shared || active) {
+            if (request.version() == null
+                    || request.token() == null
+                    || request.token().isBlank()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Versione e token sono obbligatori"
+                );
+            }
+
+            if (lease == null || lease.isExpired(now)) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Non hai una sessione di modifica attiva"
+                );
+            }
+
+            String hash = OpaqueTokenGenerator.hash(request.token());
+
+            //Solo il proprietario che possiede la lease può salvare
+            if (!lease.getEditor().getId().equals(userId)
+                    || lease.getShareEditor() != null
+                    || !lease.getTokenHash().equals(hash)) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Non puoi utilizzare questa sessione"
+                );
+            }
+        }
 
         flashcard.updateContent(
                 request.question().trim(),
@@ -114,9 +180,13 @@ public class FlashcardService {
 
         Long userId = currentUserIdProvider.getCurrentUserId();
 
-        Flashcard flashcard = flashcardRepository
-                .findByIdAndUser_Id(id, userId)
+        Flashcard flashcard = flashcardRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new FlashcardNotFoundException(id));
+
+        //Controllo l'appartenenza all'utente
+        if (!flashcard.getUser().getId().equals(userId)) {
+            throw new FlashcardNotFoundException(id);
+        }
 
         flashcardRepository.delete(flashcard);
     }
@@ -141,6 +211,7 @@ public class FlashcardService {
         return toResponse(savedDuplicate);
     }
 
+    //Restituiamo i dati della flashcard con la versione attuale
     private FlashcardResponse toResponse(Flashcard flashcard) {
 
         return new FlashcardResponse(
@@ -150,7 +221,8 @@ public class FlashcardService {
                 flashcard.getQuestion(),
                 flashcard.getAnswer(),
                 flashcard.getCreatedAt(),
-                flashcard.getUpdatedAt()
+                flashcard.getUpdatedAt(),
+                flashcard.getVersion()
         );
     }
 }

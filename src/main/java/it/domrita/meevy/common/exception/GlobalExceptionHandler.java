@@ -7,6 +7,7 @@ import it.domrita.meevy.pomodoro.personal.exception.PersonalPomodoroAlreadyActiv
 import it.domrita.meevy.pomodoro.personal.exception.PersonalPomodoroInvalidStateException;
 import it.domrita.meevy.checklist.exception.ChecklistItemNotFoundException;
 import it.domrita.meevy.chat.exception.InvalidGroupMessageException;
+import it.domrita.meevy.calendar.exception.EventNotFoundException;
 
 import it.domrita.meevy.auth.exception.InvalidRefreshTokenException;
 import org.springframework.core.Ordered;
@@ -34,6 +35,9 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import it.domrita.meevy.plan.exception.PlanNotFoundException;
+import it.domrita.meevy.plan.exception.PlanItemNotFoundException;
+import org.springframework.dao.OptimisticLockingFailureException;
 
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -415,5 +419,67 @@ public class GlobalExceptionHandler {
         );
     }
 
+    /*
+     * CALENDAR
+     */
 
+    @ExceptionHandler(EventNotFoundException.class)
+    public ProblemDetail handleEventNotFound(
+            EventNotFoundException ex
+    ) {
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "EVENT_NOT_FOUND",
+                ex.getMessage()
+        );
+    }
+
+    /*
+     * PIANO DI STUDIO CONDIVISO
+     */
+
+    // Il gruppo non possiede un piano di studio.
+    @ExceptionHandler(PlanNotFoundException.class)
+    public ProblemDetail handlePlanNotFound(
+            PlanNotFoundException ex
+    ) {
+
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "PLAN_NOT_FOUND",
+                ex.getMessage()
+        );
+    }
+
+
+    // L'attività richiesta non esiste nel piano.
+    @ExceptionHandler(PlanItemNotFoundException.class)
+    public ProblemDetail handlePlanItemNotFound(
+            PlanItemNotFoundException ex
+    ) {
+
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "PLAN_ITEM_NOT_FOUND",
+                ex.getMessage()
+        );
+    }
+
+
+    /*
+     * Conflitto tra modifiche concorrenti.
+     *
+     * Le entità che utilizzano @Version possono generare
+     * questa eccezione quando vengono modificate
+     * contemporaneamente da transazioni diverse.
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ProblemDetail handleOptimisticLock() {
+
+        return createProblem(
+                HttpStatus.CONFLICT,
+                "CONCURRENT_MODIFICATION",
+                "Il contenuto è stato modificato da un'altra richiesta."
+        );
+    }
 }

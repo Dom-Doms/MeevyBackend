@@ -10,6 +10,11 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+
+import it.domrita.meevy.user.model.User;
+import org.springframework.data.jpa.repository.Modifying;
+import java.time.Instant;
+
 import java.util.Optional;
 
 /*
@@ -29,5 +34,18 @@ public interface RefreshTokenRepository
             """)
     Optional<RefreshToken> findByTokenHashForUpdate(
             @Param("tokenHash") String tokenHash
+    );
+
+    // Revoca tutti i refresh token ancora attivi di un utente.
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        UPDATE RefreshToken token
+        SET token.revokedAt = :now
+        WHERE token.user = :user
+        AND token.revokedAt IS NULL
+        """)
+    int revokeAllByUser(
+            @Param("user") User user,
+            @Param("now") Instant now
     );
 }

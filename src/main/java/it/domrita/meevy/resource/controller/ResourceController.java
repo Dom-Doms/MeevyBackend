@@ -5,6 +5,10 @@ import it.domrita.meevy.resource.dto.ResourceDownload;
 import it.domrita.meevy.resource.dto.ResourceResponse;
 import it.domrita.meevy.resource.service.ResourceService;
 
+import it.domrita.meevy.resource.dto.BatchUploadResponse;
+import it.domrita.meevy.resource.service.BatchUploadService;
+
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.core.io.Resource;
@@ -25,6 +29,9 @@ import java.util.List;
 public class ResourceController {
 
     private final ResourceService resourceService;
+
+    private final BatchUploadService batchUploadService;
+
 
     /*
      * Carica un documento.
@@ -111,4 +118,21 @@ public class ResourceController {
 
         return ResponseEntity.noContent().build();
     }
+
+
+    // Caricamento concorrente di più documenti personali.
+    @PostMapping(
+            value = "/batch",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<BatchUploadResponse> uploadBatch(
+            @RequestPart("files") MultipartFile[] files,
+            @RequestParam(required = false) Long subjectId
+    ) {
+        return ResponseEntity.ok(
+                batchUploadService.uploadPersonal(files, subjectId)
+        );
+    }
+
+
 }

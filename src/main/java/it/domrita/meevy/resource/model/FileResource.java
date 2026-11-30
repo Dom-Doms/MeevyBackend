@@ -3,6 +3,7 @@ package it.domrita.meevy.resource.model;
 
 import it.domrita.meevy.subject.model.Subject;
 import it.domrita.meevy.user.model.User;
+import it.domrita.meevy.group.model.StudyGroup;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -38,14 +39,59 @@ public class FileResource {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /*
-     * Distinguiamo il proprietario da chi carica il documento.
-     * Per i file personali saranno lo stesso utente, ma quando
-     * avremo i gruppi questa distinzione ci servirà.
-     */
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "owner_user_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_user_id")
     private User ownerUser;
+
+    /*
+     * Gruppo proprietario del documento.
+     *
+     * È valorizzato soltanto per i documenti dei gruppi.
+     * Per i documenti personali rimane null.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "group_id")
+    private StudyGroup group;
+
+    /*
+     * Crea un documento appartenente a un gruppo.
+     *
+     * Il gruppo è proprietario del file, mentre uploadedByUser
+     * indica chi lo ha materialmente caricato.
+     */
+    public FileResource(
+            StudyGroup group,
+            User uploadedByUser,
+            String originalFilename,
+            String storageKey,
+            String contentType,
+            long sizeBytes
+    ) {
+        this.group = Objects.requireNonNull(group);
+        this.uploadedByUser = Objects.requireNonNull(uploadedByUser);
+
+        // Un file del gruppo non ha proprietario personale
+        // e non appartiene a una materia personale.
+        this.ownerUser = null;
+        this.subject = null;
+
+        this.originalFilename =
+                Objects.requireNonNull(originalFilename);
+
+        this.storageKey =
+                Objects.requireNonNull(storageKey);
+
+        this.contentType =
+                Objects.requireNonNull(contentType);
+
+        if (sizeBytes <= 0) {
+            throw new IllegalArgumentException(
+                    "La dimensione del file deve essere positiva."
+            );
+        }
+
+        this.sizeBytes = sizeBytes;
+    }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "uploaded_by_user_id", nullable = false)

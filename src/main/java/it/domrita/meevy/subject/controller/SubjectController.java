@@ -3,6 +3,7 @@ package it.domrita.meevy.subject.controller;
 import it.domrita.meevy.subject.dto.SubjectResponse;
 import it.domrita.meevy.subject.dto.SubjectRequest;
 import it.domrita.meevy.subject.service.SubjectService;
+import it.domrita.meevy.subject.dto.SubjectProgressResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -63,5 +64,14 @@ public class SubjectController {
     ){
         subjectService.deleteSubject(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @GetMapping("/progress")
+    public ResponseEntity<List<SubjectProgressResponse>> getAllSubjectProgress() {
+
+        List<SubjectProgressResponse> progress =
+                subjectService.getAllSubjectProgress();
+
+        return ResponseEntity.status(HttpStatus.OK).body(progress);
     }
 }

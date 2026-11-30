@@ -8,7 +8,7 @@ import it.domrita.meevy.auth.dto.RefreshRequest;
 import it.domrita.meevy.auth.exception.InvalidRefreshTokenException;
 import it.domrita.meevy.auth.model.RefreshToken;
 import it.domrita.meevy.auth.repository.RefreshTokenRepository;
-import it.domrita.meevy.role.AccountStatus;
+import it.domrita.meevy.user.role.AccountStatus;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
 

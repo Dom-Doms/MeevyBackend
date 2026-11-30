@@ -62,7 +62,7 @@ class PersonalPomodoroTransactionIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    @MockitoBean
+    @MockitoBean(name = "jwtCurrentUserIdProvider")
     private CurrentUserIdProvider currentUserIdProvider;
 
     private Long userId;

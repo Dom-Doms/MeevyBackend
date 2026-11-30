@@ -1,7 +1,8 @@
 package it.domrita.meevy.flashcard.service;
 import java.util.List;
 
-
+import it.domrita.meevy.flashcard.repository.FlashcardShareRepository;
+import it.domrita.meevy.flashcard.repository.FlashcardEditLeaseRepository;
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
 import it.domrita.meevy.flashcard.dto.FlashcardRequest;
 import it.domrita.meevy.flashcard.dto.FlashcardResponse;
@@ -46,6 +47,12 @@ public class FlashcardServiceTest {
 
     @Mock
     private CurrentUserIdProvider currentUserIdProvider;
+
+    @Mock
+    private FlashcardShareRepository shareRepo;
+
+    @Mock
+    private FlashcardEditLeaseRepository leaseRepo;
 
     @InjectMocks
     private FlashcardService flashcardService;
@@ -408,11 +415,14 @@ public class FlashcardServiceTest {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "cos'è il polimorfismo?",
-                "è la possibilità di assumere comportamenti differenti"
+                "è la possibilità di assumere comportamenti differenti",
+                null,
+                null
         );
 
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(userId);
-        when(flashcardRepository.findByIdAndUser_Id(flashcardId, userId)).thenReturn(Optional.of(flashcard));
+        when(flashcardRepository.findByIdForUpdate(flashcardId)).thenReturn(Optional.of(flashcard));
+        when(user.getId()).thenReturn(userId);
 
         //Simuliamo il salvataggio della flashcard modificata
         when(flashcardRepository.saveAndFlush(flashcard))
@@ -437,7 +447,7 @@ public class FlashcardServiceTest {
         assertSame(user, flashcard.getUser());
         assertSame(subject, flashcard.getSubject());
 
-        verify(flashcardRepository).findByIdAndUser_Id(flashcardId, userId);
+        verify(flashcardRepository).findByIdForUpdate(flashcardId);
         verify(flashcardRepository).saveAndFlush(flashcard);
     }
 
@@ -449,15 +459,17 @@ public class FlashcardServiceTest {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
-                "Nuova risposta"
+                "Nuova risposta",
+                null,
+                null
         );
 
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(userId);
-        when(flashcardRepository.findByIdAndUser_Id(flashcardId, userId)).thenReturn(Optional.empty());
+        when(flashcardRepository.findByIdForUpdate(flashcardId)).thenReturn(Optional.empty());
 
         assertThrows(FlashcardNotFoundException.class, () -> flashcardService.updateFlashcard(flashcardId, request));
 
-        verify(flashcardRepository).findByIdAndUser_Id(flashcardId, userId);
+        verify(flashcardRepository).findByIdForUpdate(flashcardId);
         verify(flashcardRepository, never()).saveAndFlush(any(Flashcard.class));
     }
 
@@ -480,11 +492,12 @@ public class FlashcardServiceTest {
         ReflectionTestUtils.setField(flashcard, "id", flashcardId);
 
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(userId);
-        when(flashcardRepository.findByIdAndUser_Id(flashcardId, userId)).thenReturn(Optional.of(flashcard));
+        when(flashcardRepository.findByIdForUpdate(flashcardId)).thenReturn(Optional.of(flashcard));
+        when(user.getId()).thenReturn(userId);
 
         flashcardService.deleteFlashcard(flashcardId);
 
-        verify(flashcardRepository).findByIdAndUser_Id(flashcardId, userId);
+        verify(flashcardRepository).findByIdForUpdate(flashcardId);
         verify(flashcardRepository).delete(flashcard);
     }
 
@@ -495,11 +508,11 @@ public class FlashcardServiceTest {
         Long flashcardId = 10L;
 
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(userId);
-        when(flashcardRepository.findByIdAndUser_Id(flashcardId, userId)).thenReturn(Optional.empty());
+        when(flashcardRepository.findByIdForUpdate(flashcardId)).thenReturn(Optional.empty());
 
         assertThrows(FlashcardNotFoundException.class, () -> flashcardService.deleteFlashcard(flashcardId));
 
-        verify(flashcardRepository).findByIdAndUser_Id(flashcardId, userId);
+        verify(flashcardRepository).findByIdForUpdate(flashcardId);
         verify(flashcardRepository, never()).delete(any(Flashcard.class));
     }
 

@@ -2,7 +2,7 @@
 package it.domrita.meevy.group.service;
 
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
-
+import it.domrita.meevy.flashcard.repository.FlashcardShareRepository;
 import it.domrita.meevy.group.dto.*;
 import it.domrita.meevy.group.exception.*;
 import it.domrita.meevy.group.model.GroupMembership;
@@ -10,6 +10,8 @@ import it.domrita.meevy.group.model.StudyGroup;
 import it.domrita.meevy.group.repository.GroupMembershipRepository;
 import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
+import it.domrita.meevy.calendar.service.ParticipantService;
+import it.domrita.meevy.resource.service.ResourceService;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
@@ -31,6 +33,9 @@ public class StudyGroupService {
     private final GroupMembershipRepository groupMembershipRepository;
     private final UserRepository userRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
+    private final ParticipantService participantService;
+    private final ResourceService resourceService;
+    private final FlashcardShareRepository shareRepo;
 
     // Crea il gruppo e iscrive il creatore come OWNER.
     public StudyGroupResponse createGroup(StudyGroupRequest request) {
@@ -108,7 +113,7 @@ public class StudyGroupService {
         return toGroupResponse(membership);
     }
 
-    // Elimina il gruppo e le relative appartenenze.
+    // Elimina il gruppo e prepara la rimozione dei suoi documenti.
     public void deleteGroup(Long groupId) {
 
         Long userId = currentUserIdProvider.getCurrentUserId();
@@ -120,6 +125,15 @@ public class StudyGroupService {
 
         requireOwner(membership);
 
+        /*
+         * Recuperiamo le chiavi dei documenti fisici.
+         * Verranno eliminati soltanto dopo il commit,
+         * se la cancellazione del gruppo avrà successo.
+         */
+        resourceService.beforeDelateFiles(groupId);
+
+        // Il database elimina anche i metadati dei documenti
+        // tramite la foreign key con ON DELETE CASCADE.
         studyGroupRepository.delete(group);
     }
 
@@ -227,6 +241,13 @@ public class StudyGroupService {
             );
         }
 
+        //Revoca le partecipazioni del membro alle sessioni
+        participantService.removeGroupSessions(groupId, targetUserId);
+
+        //EEliminiamo le flashcard che il membro aveva condiviso con il gruppo
+        shareRepo.deleteByGroupAndUser(groupId, targetUserId);
+
+        //Eliminiamo il membro dal gruppo
         groupMembershipRepository.delete(targetMembership);
     }
 
@@ -244,6 +265,13 @@ public class StudyGroupService {
             throw new OwnerCannotLeaveException();
         }
 
+        //Libera i posti delle sessioni prima di uscire dal gruppo
+        participantService.leaveGroupSessions(groupId, userId);
+
+        //Eliminiamo le flashcard condivise dall'utente con questo gruppo
+        shareRepo.deleteByGroupAndUser(groupId, userId);
+
+        //Eliminiamo l'appartenenza al gruppo
         groupMembershipRepository.delete(membership);
     }
 

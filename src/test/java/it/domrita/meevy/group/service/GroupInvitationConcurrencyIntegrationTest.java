@@ -12,6 +12,7 @@ import it.domrita.meevy.group.role.GroupRole;
 
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
+import it.domrita.meevy.calendar.service.ParticipantService;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +41,8 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import it.domrita.meevy.resource.service.ResourceService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @DataJpaTest(showSql = false)
 @AutoConfigureTestDatabase(
@@ -80,8 +83,12 @@ public class GroupInvitationConcurrencyIntegrationTest {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
-    @MockitoBean
+    @MockitoBean(name = "jwtCurrentUserIdProvider")
     private CurrentUserIdProvider currentUserIdProvider;
+    @MockitoBean
+    private ParticipantService participantService;
+    @MockitoBean
+    private ResourceService resourceService;
 
     //Ogni thread deve avere il proprio utente autenticato
     private final ThreadLocal<Long> currentUser =
