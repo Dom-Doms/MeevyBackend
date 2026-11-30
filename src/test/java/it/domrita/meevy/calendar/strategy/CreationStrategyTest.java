@@ -29,14 +29,13 @@ class CreationStrategyTest {
     @Mock private EventRepository eventRepository;
     @Mock private ParticipantRepository participantRepository;
 
-    private EventCreationStrategy informational;
+
     private PresenceCreationStrategy presence;
     private StudyGroup group;
     private User creator;
 
     @BeforeEach
     void setUp() {
-        informational = new EventCreationStrategy(eventRepository);
         presence = new PresenceCreationStrategy(eventRepository, participantRepository);
         group = CalendarTestData.group();
         creator = CalendarTestData.user(CalendarTestData.CREATOR_ID);
@@ -47,29 +46,8 @@ class CreationStrategyTest {
                 Instant.now().plusSeconds(3600), Instant.now().plusSeconds(7200), limit);
     }
 
-    @Test
-    void informationalEventDoesNotCreateParticipants() {
-        when(eventRepository.save(any(GroupCalendarEvent.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        GroupCalendarEvent created = informational.create(group, creator,
-                request(EventType.EVENT, null, null));
 
-        assertEquals(EventType.EVENT, informational.type());
-        assertEquals(EventType.EVENT, created.getType());
-        assertNull(created.getParticipantLimit());
-        verify(eventRepository).save(created);
-        verifyNoInteractions(participantRepository);
-    }
-
-    @Test
-    void informationalEventRejectsWrongTypeAndParticipantLimit() {
-        assertThrows(IllegalArgumentException.class, () -> informational.create(group, creator,
-                request(EventType.IN_PRESENCE_SESSION, "Aula", 3)));
-        assertThrows(IllegalArgumentException.class, () -> informational.create(group, creator,
-                request(EventType.EVENT, null, 2)));
-        verifyNoInteractions(eventRepository, participantRepository);
-    }
 
     @Test
     void presencePersistsEventBeforeAutoEnrollment() {
@@ -99,12 +77,7 @@ class CreationStrategyTest {
         assertTrue(captor.getValue().isJoined());
     }
 
-    @Test
-    void presenceRejectsWrongType() {
-        assertThrows(IllegalArgumentException.class, () -> presence.create(group, creator,
-                request(EventType.EVENT, null, null)));
-        verifyNoInteractions(eventRepository, participantRepository);
-    }
+
 
     @Test
     void presenceRejectsMissingLocationAndInvalidLimit() {

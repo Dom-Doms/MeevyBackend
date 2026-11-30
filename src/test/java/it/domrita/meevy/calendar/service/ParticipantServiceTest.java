@@ -171,13 +171,7 @@ class ParticipantServiceTest {
         assertNotNull(service.join(GROUP_ID, EVENT_ID));
     }
 
-    @Test
-    void joiningInformationalEventIsRejected() {
-        session = CalendarTestData.event(EventType.EVENT, user);
-        authorized(GroupRole.MEMBER);
-        assertHttp(400, () -> service.join(GROUP_ID, EVENT_ID));
-        verify(participantRepository, never()).saveAndFlush(any());
-    }
+
 
     @Test
     void cannotJoinOutsideGroup() {
@@ -259,13 +253,7 @@ class ParticipantServiceTest {
                 () -> service.getParticipants(GROUP_ID, EVENT_ID));
     }
 
-    @Test
-    void cannotListParticipantsForInformationalEvent() {
-        readonlyAccess();
-        when(eventRepository.findByIdAndGroup_IdAndDeletedAtIsNull(EVENT_ID, GROUP_ID))
-                .thenReturn(Optional.of(CalendarTestData.event(EventType.EVENT, user)));
-        assertHttp(400, () -> service.getParticipants(GROUP_ID, EVENT_ID));
-    }
+
 
     @Test
     void outsiderCannotViewParticipants() {

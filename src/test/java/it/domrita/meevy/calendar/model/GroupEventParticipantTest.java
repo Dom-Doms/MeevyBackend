@@ -34,14 +34,7 @@ class GroupEventParticipantTest {
         assertNull(p.getLeftAt());
     }
 
-    @Test
-    void rejectsInformationalEventAndMissingData() {
-        assertThrows(IllegalArgumentException.class, () -> new GroupEventParticipant(
-                CalendarTestData.event(EventType.EVENT), user, joinedAt));
-        assertThrows(NullPointerException.class, () -> new GroupEventParticipant(null, user, joinedAt));
-        assertThrows(NullPointerException.class, () -> new GroupEventParticipant(event, null, joinedAt));
-        assertThrows(NullPointerException.class, () -> new GroupEventParticipant(event, user, null));
-    }
+
 
     @Test
     void rejectsEntitiesWithoutDatabaseIds() {

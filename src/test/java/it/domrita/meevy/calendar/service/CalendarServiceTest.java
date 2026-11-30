@@ -1,10 +1,9 @@
+
 package it.domrita.meevy.calendar.service;
 
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
 import it.domrita.meevy.calendar.CalendarTestData;
-import it.domrita.meevy.calendar.dto.EventRequest;
-import it.domrita.meevy.calendar.dto.EventResponse;
-import it.domrita.meevy.calendar.dto.EventUpdateRequest;
+import it.domrita.meevy.calendar.dto.*;
 import it.domrita.meevy.calendar.exception.EventNotFoundException;
 import it.domrita.meevy.calendar.model.GroupCalendarEvent;
 import it.domrita.meevy.calendar.repository.EventRepository;
@@ -20,12 +19,12 @@ import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -35,8 +34,8 @@ import java.util.Optional;
 
 import static it.domrita.meevy.calendar.CalendarTestData.*;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(MockitoExtension.class)
 class CalendarServiceTest {
@@ -47,319 +46,640 @@ class CalendarServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private ParticipantRepository participantRepository;
     @Mock private CurrentUserIdProvider currentUserIdProvider;
-    @Mock private CreationStrategy eventStrategy;
     @Mock private CreationStrategy presenceStrategy;
 
     private CalendarService service;
     private StudyGroup group;
     private User creator;
     private GroupCalendarEvent presence;
-    private GroupCalendarEvent generic;
 
     @BeforeEach
     void setUp() {
-        when(eventStrategy.type()).thenReturn(EventType.EVENT);
-        when(presenceStrategy.type()).thenReturn(EventType.IN_PRESENCE_SESSION);
-        service = new CalendarService(List.of(eventStrategy, presenceStrategy),
-                groupRepository, membershipRepository, userRepository,
-                currentUserIdProvider, participantRepository, eventRepository);
+
+        // Registra la Strategy per le sessioni in presenza.
+        when(presenceStrategy.type())
+                .thenReturn(EventType.IN_PRESENCE_SESSION);
+
+        service = new CalendarService(
+                List.of(presenceStrategy),
+                groupRepository,
+                membershipRepository,
+                userRepository,
+                currentUserIdProvider,
+                participantRepository,
+                eventRepository
+        );
+
         group = CalendarTestData.group();
         creator = CalendarTestData.user(CREATOR_ID);
-        presence = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, creator);
-        generic = CalendarTestData.event(EventType.EVENT, creator);
+
+        presence = CalendarTestData.event(
+                EventType.IN_PRESENCE_SESSION,
+                creator
+        );
     }
 
-    private void access(GroupRole role, boolean write) {
-        when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
+    private void allow(GroupRole role, boolean write) {
+
+        when(currentUserIdProvider.getCurrentUserId())
+                .thenReturn(CREATOR_ID);
+
         if (write) {
-            when(groupRepository.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.of(group));
+            when(groupRepository.findByIdForUpdate(GROUP_ID))
+                    .thenReturn(Optional.of(group));
         }
-        when(membershipRepository.findByGroup_IdAndUser_Id(GROUP_ID, CREATOR_ID))
-                .thenReturn(Optional.of(CalendarTestData.membership(group, creator, role)));
+
+        when(membershipRepository.findByGroup_IdAndUser_Id(
+                GROUP_ID, CREATOR_ID
+        )).thenReturn(Optional.of(
+                CalendarTestData.membership(group, creator, role)
+        ));
     }
 
     private EventRequest request(EventType type) {
-        return new EventRequest(type, "Studio", null,
-                type == EventType.IN_PRESENCE_SESSION ? "Aula" : null,
-                Instant.now().plusSeconds(3600), Instant.now().plusSeconds(7200),
-                type == EventType.EVENT ? null : 4);
+
+        Instant start = Instant.now().plusSeconds(3600);
+
+        return new EventRequest(
+                type,
+                "Ripasso SQL",
+                "Preparazione esame",
+                type == EventType.IN_PRESENCE_SESSION
+                        ? "Biblioteca" : null,
+                start,
+                start.plusSeconds(3600),
+                3
+        );
     }
 
-    private EventUpdateRequest update(Instant end, Integer limit) {
-        return new EventUpdateRequest("  Titolo modificato ", "Aggiornato", "Biblioteca",
-                Instant.now().plusSeconds(1200), end, limit);
+    private EventUpdateRequest update(
+            String title,
+            Instant end,
+            Integer limit
+    ) {
+
+        return new EventUpdateRequest(
+                title,
+                "Descrizione aggiornata",
+                "Biblioteca",
+                Instant.now().plusSeconds(1200),
+                end,
+                limit
+        );
     }
 
-    private void lockEvent(GroupCalendarEvent event) {
-        when(eventRepository.findByIdForUpdate(GROUP_ID, EVENT_ID)).thenReturn(Optional.of(event));
+    private void lock(GroupCalendarEvent event) {
+
+        when(eventRepository.findByIdForUpdate(GROUP_ID, EVENT_ID))
+                .thenReturn(Optional.of(event));
     }
 
-    private void assertHttp(int expectedStatus, Runnable action) {
-        assertEquals(expectedStatus,
-                assertThrows(ResponseStatusException.class, action::run).getStatusCode().value());
+    private void assertStatus(int status, Runnable action) {
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                action::run
+        );
+
+        assertEquals(status, ex.getStatusCode().value());
     }
+
+
+    // ==================== CREAZIONE ====================
 
     @Test
-    void rejectsNullRequestOrMissingType() {
-        assertHttp(400, () -> service.create(GROUP_ID, null));
-        assertHttp(400, () -> service.create(GROUP_ID,
-                new EventRequest(null, "Titolo", null, null,
-                        Instant.now(), Instant.now().plusSeconds(10), null)));
+    void rejectsNullType() {
+
+        assertStatus(400, () -> service.create(GROUP_ID, null));
+
+        EventRequest request = new EventRequest(
+                null,
+                "Studio",
+                null,
+                null,
+                Instant.now(),
+                Instant.now().plusSeconds(3600),
+                3
+        );
+
+        assertStatus(400, () -> service.create(GROUP_ID, request));
+
         verifyNoInteractions(groupRepository);
     }
 
     @Test
-    void createsEventWithMatchingStrategy() {
-        access(GroupRole.MEMBER, true);
-        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
-        EventRequest request = request(EventType.EVENT);
-        when(eventStrategy.create(group, creator, request)).thenReturn(generic);
+    void createsPresence() {
 
-        assertSame(generic, service.create(GROUP_ID, request));
-        verify(eventStrategy).create(group, creator, request);
-        verifyNoInteractions(participantRepository);
-    }
+        allow(GroupRole.MEMBER, true);
 
-    @Test
-    void createsPresenceWithItsOwnStrategy() {
-        access(GroupRole.MEMBER, true);
-        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
-        EventRequest request = request(EventType.IN_PRESENCE_SESSION);
-        when(presenceStrategy.create(group, creator, request)).thenReturn(presence);
+        when(userRepository.findById(CREATOR_ID))
+                .thenReturn(Optional.of(creator));
 
-        assertSame(presence, service.create(GROUP_ID, request));
+        EventRequest request = request(
+                EventType.IN_PRESENCE_SESSION
+        );
+
+        when(presenceStrategy.create(group, creator, request))
+                .thenReturn(presence);
+
+        GroupCalendarEvent result = service.create(
+                GROUP_ID, request
+        );
+
+        assertSame(presence, result);
+
         verify(presenceStrategy).create(group, creator, request);
     }
 
     @Test
-    void rejectsUnknownStrategyWithoutCreatingAnything() {
-        access(GroupRole.MEMBER, true);
-        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
-        assertHttp(400, () -> service.create(GROUP_ID, request(EventType.POMODORO_SESSION)));
-        verify(eventStrategy, never()).create(any(), any(), any());
+    void rejectsPomodoro() {
+
+        allow(GroupRole.MEMBER, true);
+
+        when(userRepository.findById(CREATOR_ID))
+                .thenReturn(Optional.of(creator));
+
+        // In questo test è registrata soltanto la Strategy Presence.
+        assertStatus(400, () -> service.create(
+                GROUP_ID,
+                request(EventType.POMODORO_SESSION)
+        ));
+
+        verify(presenceStrategy, never())
+                .create(any(), any(), any());
     }
 
     @Test
-    void wrapsValidationErrorsFromStrategy() {
-        access(GroupRole.MEMBER, true);
-        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
-        EventRequest request = request(EventType.EVENT);
-        when(eventStrategy.create(group, creator, request))
-                .thenThrow(new IllegalArgumentException("Titolo non valido"));
-        assertHttp(400, () -> service.create(GROUP_ID, request));
+    void rejectsBadInput() {
+
+        allow(GroupRole.MEMBER, true);
+
+        when(userRepository.findById(CREATOR_ID))
+                .thenReturn(Optional.of(creator));
+
+        EventRequest request = request(
+                EventType.IN_PRESENCE_SESSION
+        );
+
+        when(presenceStrategy.create(group, creator, request))
+                .thenThrow(new IllegalArgumentException(
+                        "Dati non validi"
+                ));
+
+        assertStatus(400, () -> service.create(
+                GROUP_ID, request
+        ));
     }
 
     @Test
-    void creationRequiresExistingGroupAndMembership() {
-        when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
-        when(groupRepository.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.empty());
-        assertThrows(GroupNotFoundException.class,
-                () -> service.create(GROUP_ID, request(EventType.EVENT)));
-        verifyNoInteractions(userRepository);
-    }
+    void rejectsMissingGroup() {
 
-    @Test
-    void creationRejectsOutsider() {
-        when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
-        when(groupRepository.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.of(group));
-        when(membershipRepository.findByGroup_IdAndUser_Id(GROUP_ID, CREATOR_ID))
+        when(currentUserIdProvider.getCurrentUserId())
+                .thenReturn(CREATOR_ID);
+
+        when(groupRepository.findByIdForUpdate(GROUP_ID))
                 .thenReturn(Optional.empty());
-        assertThrows(GroupNotFoundException.class,
-                () -> service.create(GROUP_ID, request(EventType.EVENT)));
+
+        assertThrows(GroupNotFoundException.class, () ->
+                service.create(
+                        GROUP_ID,
+                        request(EventType.IN_PRESENCE_SESSION)
+                )
+        );
+
         verifyNoInteractions(userRepository);
     }
 
     @Test
-    void creationRejectsMissingAuthenticatedUser() {
-        access(GroupRole.MEMBER, true);
-        when(userRepository.findById(CREATOR_ID)).thenReturn(Optional.empty());
-        assertThrows(BadCredentialsException.class,
-                () -> service.create(GROUP_ID, request(EventType.EVENT)));
+    void rejectsOutsider() {
+
+        when(currentUserIdProvider.getCurrentUserId())
+                .thenReturn(CREATOR_ID);
+
+        when(groupRepository.findByIdForUpdate(GROUP_ID))
+                .thenReturn(Optional.of(group));
+
+        when(membershipRepository.findByGroup_IdAndUser_Id(
+                GROUP_ID, CREATOR_ID
+        )).thenReturn(Optional.empty());
+
+        assertThrows(GroupNotFoundException.class, () ->
+                service.create(
+                        GROUP_ID,
+                        request(EventType.IN_PRESENCE_SESSION)
+                )
+        );
+
+        verifyNoInteractions(userRepository);
     }
 
     @Test
-    void rejectsInvalidCalendarIntervals() {
+    void rejectsMissingUser() {
+
+        allow(GroupRole.MEMBER, true);
+
+        when(userRepository.findById(CREATOR_ID))
+                .thenReturn(Optional.empty());
+
+        assertThrows(BadCredentialsException.class, () ->
+                service.create(
+                        GROUP_ID,
+                        request(EventType.IN_PRESENCE_SESSION)
+                )
+        );
+    }
+
+
+    // ==================== LETTURA ====================
+
+    @Test
+    void rejectsBadRange() {
+
         Instant now = Instant.now();
-        assertHttp(400, () -> service.getEvents(GROUP_ID, null, now));
-        assertHttp(400, () -> service.getEvents(GROUP_ID, now, null));
-        assertHttp(400, () -> service.getEvents(GROUP_ID, now, now));
-        assertHttp(400, () -> service.getEvents(GROUP_ID, now.plusSeconds(1), now));
+
+        assertStatus(400, () ->
+                service.getEvents(GROUP_ID, null, now));
+
+        assertStatus(400, () ->
+                service.getEvents(GROUP_ID, now, null));
+
+        assertStatus(400, () ->
+                service.getEvents(GROUP_ID, now, now));
+
+        assertStatus(400, () ->
+                service.getEvents(
+                        GROUP_ID,
+                        now.plusSeconds(60),
+                        now
+                ));
+
         verifyNoInteractions(membershipRepository);
     }
 
     @Test
-    void listsEventsOnlyForGroupMembers() {
-        access(GroupRole.MEMBER, false);
+    void listsSessions() {
+
+        allow(GroupRole.MEMBER, false);
+
+        GroupCalendarEvent pomodoro = CalendarTestData.event(
+                EventType.POMODORO_SESSION
+        );
+
         Instant start = Instant.now();
         Instant end = start.plusSeconds(86400);
-        when(eventRepository.findInRange(GROUP_ID, start, end)).thenReturn(List.of(generic, presence));
-        List<EventResponse> found = service.getEvents(GROUP_ID, start, end);
-        assertEquals(2, found.size());
-        assertEquals(EventType.EVENT, found.get(0).type());
-        assertEquals(EventType.IN_PRESENCE_SESSION, found.get(1).type());
+
+        when(eventRepository.findInRange(GROUP_ID, start, end))
+                .thenReturn(List.of(presence, pomodoro));
+
+        List<EventResponse> result = service.getEvents(
+                GROUP_ID, start, end
+        );
+
+        assertEquals(2, result.size());
+
+        assertEquals(
+                EventType.IN_PRESENCE_SESSION,
+                result.get(0).type()
+        );
+
+        assertEquals(
+                EventType.POMODORO_SESSION,
+                result.get(1).type()
+        );
     }
 
     @Test
-    void outsiderCannotListEvents() {
-        when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
-        when(membershipRepository.findByGroup_IdAndUser_Id(GROUP_ID, CREATOR_ID))
-                .thenReturn(Optional.empty());
-        assertThrows(GroupNotFoundException.class,
-                () -> service.getEvents(GROUP_ID, Instant.now(), Instant.now().plusSeconds(60)));
+    void rejectsListOutsider() {
+
+        when(currentUserIdProvider.getCurrentUserId())
+                .thenReturn(CREATOR_ID);
+
+        when(membershipRepository.findByGroup_IdAndUser_Id(
+                GROUP_ID, CREATOR_ID
+        )).thenReturn(Optional.empty());
+
+        assertThrows(GroupNotFoundException.class, () ->
+                service.getEvents(
+                        GROUP_ID,
+                        Instant.now(),
+                        Instant.now().plusSeconds(3600)
+                )
+        );
+
         verifyNoInteractions(eventRepository);
     }
 
     @Test
-    void getsEventOrReturnsNotFound() {
-        access(GroupRole.MEMBER, false);
-        when(eventRepository.findByIdAndGroup_IdAndDeletedAtIsNull(EVENT_ID, GROUP_ID))
-                .thenReturn(Optional.of(generic), Optional.empty());
-        assertEquals(Long.valueOf(EVENT_ID), service.getEvent(GROUP_ID, EVENT_ID).id());
-        assertThrows(EventNotFoundException.class, () -> service.getEvent(GROUP_ID, EVENT_ID));
+    void getsSession() {
+
+        allow(GroupRole.MEMBER, false);
+
+        when(eventRepository.findByIdAndGroup_IdAndDeletedAtIsNull(
+                EVENT_ID, GROUP_ID
+        )).thenReturn(Optional.of(presence));
+
+        EventResponse result = service.getEvent(
+                GROUP_ID, EVENT_ID
+        );
+
+        assertEquals(EVENT_ID, result.id());
+
+        assertEquals(
+                EventType.IN_PRESENCE_SESSION,
+                result.type()
+        );
     }
 
     @Test
-    void creatorCanUpdatePresenceDetailsAndCapacity() {
-        access(GroupRole.MEMBER, true);
-        lockEvent(presence);
-        when(participantRepository.countByEvent_IdAndStatus(EVENT_ID, ParticipantStatus.JOINED))
-                .thenReturn(2L);
-        EventResponse updated = service.updateEvent(GROUP_ID, EVENT_ID,
-                update(Instant.now().plusSeconds(3600), 2));
-        assertEquals("Titolo modificato", updated.title());
-        assertEquals(Integer.valueOf(2), updated.participantLimit());
+    void rejectsMissingSession() {
+
+        allow(GroupRole.MEMBER, false);
+
+        when(eventRepository.findByIdAndGroup_IdAndDeletedAtIsNull(
+                EVENT_ID, GROUP_ID
+        )).thenReturn(Optional.empty());
+
+        assertThrows(EventNotFoundException.class, () ->
+                service.getEvent(GROUP_ID, EVENT_ID)
+        );
+    }
+
+
+    // ==================== MODIFICA ====================
+
+    @Test
+    void updatesPresence() {
+
+        allow(GroupRole.MEMBER, true);
+        lock(presence);
+
+        when(participantRepository.countByEvent_IdAndStatus(
+                EVENT_ID, ParticipantStatus.JOINED
+        )).thenReturn(2L);
+
+        EventResponse result = service.updateEvent(
+                GROUP_ID,
+                EVENT_ID,
+                update(
+                        "  Modificato  ",
+                        Instant.now().plusSeconds(7200),
+                        2
+                )
+        );
+
+        assertEquals("Modificato", result.title());
+        assertEquals(2, result.participantLimit());
+
         verify(eventRepository).flush();
     }
 
     @Test
-    void creatorCanUpdateInformationalEvent() {
-        access(GroupRole.MEMBER, true);
-        lockEvent(generic);
-        EventUpdateRequest request = new EventUpdateRequest("Conferenza", null, null,
-                Instant.now().plusSeconds(100), Instant.now().plusSeconds(200), null);
-        assertEquals("Conferenza", service.updateEvent(GROUP_ID, EVENT_ID, request).title());
-        verifyNoInteractions(participantRepository);
-    }
+    void rejectsSmallLimit() {
 
-    @Test
-    void cannotLowerLimitBelowActiveParticipants() {
-        access(GroupRole.MEMBER, true);
-        lockEvent(presence);
-        when(participantRepository.countByEvent_IdAndStatus(EVENT_ID, ParticipantStatus.JOINED))
-                .thenReturn(3L);
-        assertHttp(409, () -> service.updateEvent(GROUP_ID, EVENT_ID,
-                update(Instant.now().plusSeconds(3600), 2)));
-        assertEquals(Integer.valueOf(3), presence.getParticipantLimit());
+        allow(GroupRole.MEMBER, true);
+        lock(presence);
+
+        when(participantRepository.countByEvent_IdAndStatus(
+                EVENT_ID, ParticipantStatus.JOINED
+        )).thenReturn(3L);
+
+        assertStatus(409, () -> service.updateEvent(
+                GROUP_ID,
+                EVENT_ID,
+                update(
+                        "Studio",
+                        Instant.now().plusSeconds(7200),
+                        2
+                )
+        ));
+
+        assertEquals(3, presence.getParticipantLimit());
+
         verify(eventRepository, never()).flush();
     }
 
     @Test
-    void invalidEntityUpdateReturnsBadRequestAndDoesNotFlush() {
-        access(GroupRole.MEMBER, true);
-        lockEvent(generic);
-        EventUpdateRequest invalid = new EventUpdateRequest(" ", null, null,
-                Instant.now().plusSeconds(100), Instant.now().plusSeconds(200), null);
-        assertHttp(400, () -> service.updateEvent(GROUP_ID, EVENT_ID, invalid));
+    void rejectsPastEnd() {
+
+        allow(GroupRole.MEMBER, true);
+        lock(presence);
+
+        EventUpdateRequest request = new EventUpdateRequest(
+                "Studio",
+                null,
+                "Biblioteca",
+                Instant.now().minusSeconds(7200),
+                Instant.now().minusSeconds(3600),
+                3
+        );
+
+        assertStatus(409, () ->
+                service.updateEvent(GROUP_ID, EVENT_ID, request)
+        );
+
         verify(eventRepository, never()).flush();
     }
 
     @Test
-    void rejectsSettingPresenceEndTimeInPast() {
-        access(GroupRole.MEMBER, true);
-        lockEvent(presence);
-        assertHttp(409, () -> service.updateEvent(GROUP_ID, EVENT_ID,
-                new EventUpdateRequest("Studio", null, "Aula",
-                        Instant.now().minusSeconds(7200), Instant.now().minusSeconds(3600), 3)));
+    void rejectsBlankTitle() {
+
+        allow(GroupRole.MEMBER, true);
+        lock(presence);
+
+        assertStatus(400, () -> service.updateEvent(
+                GROUP_ID,
+                EVENT_ID,
+                update(
+                        "  ",
+                        Instant.now().plusSeconds(7200),
+                        null
+                )
+        ));
+
         verify(eventRepository, never()).flush();
     }
 
     @Test
-    void cannotUpdateAnotherCreatorsEvent() {
-        access(GroupRole.OWNER, true);
-        GroupCalendarEvent other = CalendarTestData.event(EventType.EVENT, CalendarTestData.user(MEMBER_ID));
-        lockEvent(other);
-        assertThrows(GroupAccessDeniedException.class, () -> service.updateEvent(GROUP_ID,
-                EVENT_ID, update(Instant.now().plusSeconds(3600), null)));
+    void rejectsForeignUpdate() {
+
+        allow(GroupRole.OWNER, true);
+
+        GroupCalendarEvent other = CalendarTestData.event(
+                EventType.IN_PRESENCE_SESSION,
+                CalendarTestData.user(MEMBER_ID)
+        );
+
+        lock(other);
+
+        assertThrows(GroupAccessDeniedException.class, () ->
+                service.updateEvent(
+                        GROUP_ID,
+                        EVENT_ID,
+                        update(
+                                "Studio",
+                                Instant.now().plusSeconds(7200),
+                                3
+                        )
+                )
+        );
     }
 
     @Test
-    void pomodoroCannotBeChangedFromCalendarModule() {
-        access(GroupRole.OWNER, true);
-        lockEvent(CalendarTestData.event(EventType.POMODORO_SESSION, creator));
-        assertHttp(409, () -> service.updateEvent(GROUP_ID, EVENT_ID,
-                update(Instant.now().plusSeconds(3600), 3)));
+    void rejectsPomodoroUpdate() {
+
+        allow(GroupRole.OWNER, true);
+
+        lock(CalendarTestData.event(
+                EventType.POMODORO_SESSION,
+                creator
+        ));
+
+        assertStatus(409, () -> service.updateEvent(
+                GROUP_ID,
+                EVENT_ID,
+                update(
+                        "Studio",
+                        Instant.now().plusSeconds(7200),
+                        3
+                )
+        ));
     }
 
+
+    // ==================== ELIMINAZIONE ====================
+
     @Test
-    void deletingEventMarksItDeleted() {
-        access(GroupRole.MEMBER, true);
-        lockEvent(generic);
+    void deletesOwnSession() {
+
+        allow(GroupRole.MEMBER, true);
+        lock(presence);
+
         service.deleteEvent(GROUP_ID, EVENT_ID);
-        assertTrue(generic.isDeleted());
-        assertNotNull(generic.getDeletedAt());
+
+        assertTrue(presence.isDeleted());
+        assertNotNull(presence.getDeletedAt());
     }
 
     @Test
-    void ownerAndModeratorCanDeleteOthersEvents() {
-        GroupCalendarEvent other = CalendarTestData.event(EventType.IN_PRESENCE_SESSION,
-                CalendarTestData.user(MEMBER_ID));
-        access(GroupRole.OWNER, true);
-        lockEvent(other);
+    void ownerDeletesOther() {
+
+        allow(GroupRole.OWNER, true);
+
+        GroupCalendarEvent other = CalendarTestData.event(
+                EventType.IN_PRESENCE_SESSION,
+                CalendarTestData.user(MEMBER_ID)
+        );
+
+        lock(other);
+
         service.deleteEvent(GROUP_ID, EVENT_ID);
+
         assertTrue(other.isDeleted());
     }
 
     @Test
-    void moderatorCanDeleteAnotherMembersEvent() {
-        access(GroupRole.MODERATOR, true);
-        GroupCalendarEvent other = CalendarTestData.event(EventType.EVENT,
-                CalendarTestData.user(MEMBER_ID));
-        lockEvent(other);
+    void moderatorDeletesOther() {
+
+        allow(GroupRole.MODERATOR, true);
+
+        GroupCalendarEvent other = CalendarTestData.event(
+                EventType.IN_PRESENCE_SESSION,
+                CalendarTestData.user(MEMBER_ID)
+        );
+
+        lock(other);
+
         service.deleteEvent(GROUP_ID, EVENT_ID);
+
         assertTrue(other.isDeleted());
     }
 
     @Test
-    void memberCannotDeleteOthersEvent() {
-        access(GroupRole.MEMBER, true);
-        GroupCalendarEvent other = CalendarTestData.event(EventType.EVENT,
-                CalendarTestData.user(MEMBER_ID));
-        lockEvent(other);
-        assertThrows(GroupAccessDeniedException.class,
-                () -> service.deleteEvent(GROUP_ID, EVENT_ID));
+    void rejectsForeignDelete() {
+
+        allow(GroupRole.MEMBER, true);
+
+        GroupCalendarEvent other = CalendarTestData.event(
+                EventType.IN_PRESENCE_SESSION,
+                CalendarTestData.user(MEMBER_ID)
+        );
+
+        lock(other);
+
+        assertThrows(GroupAccessDeniedException.class, () ->
+                service.deleteEvent(GROUP_ID, EVENT_ID)
+        );
+
         assertFalse(other.isDeleted());
     }
 
     @Test
-    void cannotDeletePomodoroOrMissingEvent() {
-        access(GroupRole.OWNER, true);
-        lockEvent(CalendarTestData.event(EventType.POMODORO_SESSION, creator));
-        assertHttp(409, () -> service.deleteEvent(GROUP_ID, EVENT_ID));
+    void rejectsPomodoroDelete() {
+
+        allow(GroupRole.OWNER, true);
+
+        GroupCalendarEvent pomodoro = CalendarTestData.event(
+                EventType.POMODORO_SESSION,
+                creator
+        );
+
+        lock(pomodoro);
+
+        assertStatus(409, () ->
+                service.deleteEvent(GROUP_ID, EVENT_ID)
+        );
+
+        assertFalse(pomodoro.isDeleted());
     }
 
     @Test
-    void rejectsMissingEventForMutation() {
-        access(GroupRole.OWNER, true);
-        when(eventRepository.findByIdForUpdate(GROUP_ID, EVENT_ID)).thenReturn(Optional.empty());
-        assertThrows(EventNotFoundException.class,
-                () -> service.deleteEvent(GROUP_ID, EVENT_ID));
+    void rejectsMissingDelete() {
+
+        allow(GroupRole.OWNER, true);
+
+        when(eventRepository.findByIdForUpdate(
+                GROUP_ID, EVENT_ID
+        )).thenReturn(Optional.empty());
+
+        assertThrows(EventNotFoundException.class, () ->
+                service.deleteEvent(GROUP_ID, EVENT_ID)
+        );
     }
 
     @Test
-    void alreadyDeletedEventIsNotEditable() {
-        access(GroupRole.OWNER, true);
-        generic.delete(Instant.now());
-        lockEvent(generic);
-        assertThrows(EventNotFoundException.class,
-                () -> service.deleteEvent(GROUP_ID, EVENT_ID));
+    void rejectsDeletedSession() {
+
+        allow(GroupRole.OWNER, true);
+
+        presence.delete(Instant.now());
+        lock(presence);
+
+        assertThrows(EventNotFoundException.class, () ->
+                service.deleteEvent(GROUP_ID, EVENT_ID)
+        );
     }
 
+
+    // ==================== STRATEGY ====================
+
     @Test
-    void rejectsDuplicateStrategyRegistrations() {
+    void rejectsDuplicateStrategies() {
+
         CreationStrategy duplicate = mock(CreationStrategy.class);
-        when(duplicate.type()).thenReturn(EventType.EVENT);
-        assertThrows(IllegalStateException.class, () -> new CalendarService(
-                List.of(eventStrategy, duplicate), groupRepository, membershipRepository,
-                userRepository, currentUserIdProvider, participantRepository, eventRepository));
+
+        when(duplicate.type())
+                .thenReturn(EventType.IN_PRESENCE_SESSION);
+
+        assertThrows(IllegalStateException.class, () ->
+                new CalendarService(
+                        List.of(presenceStrategy, duplicate),
+                        groupRepository,
+                        membershipRepository,
+                        userRepository,
+                        currentUserIdProvider,
+                        participantRepository,
+                        eventRepository
+                )
+        );
     }
 }

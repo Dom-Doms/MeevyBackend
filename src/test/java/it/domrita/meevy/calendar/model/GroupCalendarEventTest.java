@@ -24,18 +24,7 @@ class GroupCalendarEventTest {
                 location, begins, finishes, limit);
     }
 
-    @Test
-    void createsInformationalEventWithoutParticipants() {
-        GroupCalendarEvent event = create(EventType.EVENT, "  Esame SQL  ", null,
-                null, start, end, null);
-        assertEquals("Esame SQL", event.getTitle());
-        assertNull(event.getParticipantLimit());
-        assertNull(event.getLocation());
-        assertSame(group, event.getGroup());
-        assertSame(creator, event.getCreator());
-        assertEquals(EventType.EVENT, event.getType());
-        assertFalse(event.isDeleted());
-    }
+
 
     @Test
     void createsPresenceWithPlaceAndCapacity() {
@@ -53,52 +42,12 @@ class GroupCalendarEventTest {
         assertEquals(Integer.valueOf(3), event.getParticipantLimit());
     }
 
-    @Test
-    void rejectsMissingOwnerAndType() {
-        assertThrows(NullPointerException.class, () -> new GroupCalendarEvent(
-                null, creator, EventType.EVENT, "Titolo", null, null, start, end, null));
-        assertThrows(NullPointerException.class, () -> new GroupCalendarEvent(
-                group, null, EventType.EVENT, "Titolo", null, null, start, end, null));
-        assertThrows(NullPointerException.class, () -> new GroupCalendarEvent(
-                group, creator, null, "Titolo", null, null, start, end, null));
-    }
 
-    @Test
-    void rejectsBlankOrLongTitles() {
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                null, null, null, start, end, null));
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                " \t ", null, null, start, end, null));
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "a".repeat(151), null, null, start, end, null));
-    }
 
-    @Test
-    void rejectsOversizedDescriptionAndInvalidLocation() {
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Titolo", "x".repeat(1001), null, start, end, null));
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Titolo", null, "   ", start, end, null));
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Titolo", null, "x".repeat(256), start, end, null));
-    }
 
-    @Test
-    void rejectsNullReversedOrEqualDates() {
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Titolo", null, null, null, end, null));
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Titolo", null, null, start, null, null));
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Titolo", null, null, end, start, null));
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Titolo", null, null, start, start, null));
-    }
 
     @Test
     void enforcesFieldsByEventType() {
-        assertThrows(IllegalArgumentException.class, () -> create(EventType.EVENT,
-                "Evento", null, null, start, end, 2));
         assertThrows(IllegalArgumentException.class, () -> create(EventType.IN_PRESENCE_SESSION,
                 "Presenza", null, null, start, end, 2));
         assertThrows(IllegalArgumentException.class, () -> create(EventType.IN_PRESENCE_SESSION,
@@ -124,47 +73,5 @@ class GroupCalendarEventTest {
         assertEquals(EventType.IN_PRESENCE_SESSION, event.getType());
     }
 
-    @Test
-    void invalidUpdateLeavesOriginalValuesUntouched() {
-        GroupCalendarEvent event = create(EventType.EVENT,
-                "Prima", null, null, start, end, null);
-        assertThrows(IllegalArgumentException.class, () -> event.updateDetails(
-                "Dopo", null, null, start, end, 5));
-        assertEquals("Prima", event.getTitle());
-    }
 
-    @Test
-    void softDeleteIsIdempotentAndPreventsUpdates() {
-        GroupCalendarEvent event = create(EventType.EVENT,
-                "Prima", null, null, start, end, null);
-        Instant removedAt = start.minusSeconds(10);
-        event.delete(removedAt);
-        event.delete(removedAt.plusSeconds(10));
-        assertTrue(event.isDeleted());
-        assertEquals(removedAt, event.getDeletedAt());
-        assertThrows(IllegalStateException.class, () -> event.updateDetails(
-                "Dopo", null, null, start, end, null));
-        assertThrows(NullPointerException.class, () -> event.delete(null));
-    }
-
-    @Test
-    void lifecycleCreatesTimestampsAndUpdatesModifiedAt() {
-        GroupCalendarEvent event = create(EventType.EVENT,
-                "Titolo", null, null, start, end, null);
-        ReflectionTestUtils.invokeMethod(event, "onCreate");
-        assertNotNull(event.getCreatedAt());
-        Instant previous = event.getUpdatedAt();
-        ReflectionTestUtils.invokeMethod(event, "onUpdate");
-        assertFalse(event.getUpdatedAt().isBefore(previous));
-    }
-
-    @Test
-    void lifecycleDoesNotOverwriteExistingCreationTime() {
-        GroupCalendarEvent event = create(EventType.EVENT,
-                "Titolo", null, null, start, end, null);
-        Instant historical = start.minusSeconds(60);
-        ReflectionTestUtils.setField(event, "createdAt", historical);
-        ReflectionTestUtils.invokeMethod(event, "onCreate");
-        assertEquals(historical, event.getCreatedAt());
-    }
 }

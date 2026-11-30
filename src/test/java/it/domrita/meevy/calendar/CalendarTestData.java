@@ -48,7 +48,7 @@ public final class CalendarTestData {
 
     public static GroupCalendarEvent event(EventType type, User creator, Instant start, Instant end) {
         String location = type == EventType.IN_PRESENCE_SESSION ? "Biblioteca" : null;
-        Integer limit = type == EventType.EVENT ? null : 3;
+        Integer limit = 3;
 
         GroupCalendarEvent event = new GroupCalendarEvent(
                 group(), creator, type, "Ripasso SQL", "JOIN e query", location, start, end, limit
