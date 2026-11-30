@@ -122,18 +122,20 @@ public class GroupResourceController {
     }
 
 
-    // Caricamento concorrente di più documenti personali.
+
+    // Caricamento concorrente di più documenti nel gruppo.
     @PostMapping(
             value = "/batch",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
     public ResponseEntity<BatchUploadResponse> uploadBatch(
-            @RequestPart("files") MultipartFile[] files,
-            @RequestParam(required = false) Long subjectId
+            @PathVariable Long groupId,
+            @RequestPart("files") MultipartFile[] files
     ) {
         return ResponseEntity.ok(
-                batchUploadService.uploadPersonal(files, subjectId)
+                batchUploadService.uploadGroup(groupId, files)
         );
     }
+
 
 }
