@@ -1,5 +1,4 @@
 -- Gestione delle segnalazioni di Meevy.
--- V15 è riservata al Pomodoro di gruppo.
 
 CREATE TABLE report (
 
