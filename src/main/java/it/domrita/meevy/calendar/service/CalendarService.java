@@ -1,6 +1,10 @@
 
 package it.domrita.meevy.calendar.service;
+import it.domrita.meevy.pomodoro.group.model.GroupPomodoro;
+import it.domrita.meevy.pomodoro.group.repository.PomodoroRepository;
+import it.domrita.meevy.pomodoro.group.service.GroupPomodoroService.StateChanged;
 
+import org.springframework.context.ApplicationEventPublisher;
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
 
 import it.domrita.meevy.calendar.dto.EventResponse;
@@ -51,6 +55,8 @@ public class CalendarService {
     private final UserRepository userRepository;
     private final ParticipantRepository participantRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
+    private final PomodoroRepository pomodoroRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     //Spring fornisce tutte le implementazioni dell'interfaccia CreationStrategy.
 
@@ -61,7 +67,9 @@ public class CalendarService {
             UserRepository userRepository,
             CurrentUserIdProvider currentUserIdProvider,
             ParticipantRepository participantRepository,
-            EventRepository eventRepository
+            EventRepository eventRepository,
+            PomodoroRepository pomodoroRepository,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.groupRepository = groupRepository;
         this.membershipRepository = membershipRepository;
@@ -69,6 +77,8 @@ public class CalendarService {
         this.currentUserIdProvider = currentUserIdProvider;
         this.eventRepository = eventRepository;
         this.participantRepository = participantRepository;
+        this.pomodoroRepository = pomodoroRepository;
+        this.eventPublisher = eventPublisher;
 
         this.strategies = new EnumMap<>(EventType.class);
 
@@ -268,7 +278,7 @@ public class CalendarService {
 
         Long userId = currentUserIdProvider.getCurrentUserId();
 
-        // Sincronizza l'operazione con le modifiche alle membership.
+        //Sincronizza l'operazione con le modifiche alle membership.
         groupRepository.findByIdForUpdate(groupId)
                 .orElseThrow(() -> new GroupNotFoundException(groupId));
 
@@ -283,19 +293,46 @@ public class CalendarService {
         boolean moderator = role == GroupRole.OWNER
                 || role == GroupRole.MODERATOR;
 
-        // Il creatore può eliminare; OWNER e MODERATOR possono moderare.
+        //Il creatore può eliminare; OWNER e MODERATOR possono moderare.
         if (!creator && !moderator) {
             throw new GroupAccessDeniedException(
                     "Non hai i permessi per eliminare questo evento."
             );
         }
 
+        Instant now = Instant.now();
+
+        if (event.getType() == EventType.POMODORO_SESSION) {
+
+            //Il gruppo e l'evento sono già bloccati.
+            //Acquisiamo ora il lock sulla sessione Pomodoro.
+            GroupPomodoro pomodoro = pomodoroRepository
+                    .findByIdForUpdate(groupId, eventId)
+                    .orElseThrow(() -> new EventNotFoundException(eventId));
+
+            if (pomodoro.isActive()) {
+
+                //Se il timer è già scaduto, lo completiamo.
+                //Altrimenti lo annulliamo conservando lo studio svolto.
+                if (!pomodoro.checkExpiration(now)) {
+                    pomodoro.cancel(now);
+                }
+            }
+
+            //Rimozione logica dell'evento
+            event.delete(now);
+
+            //La notifica sarà inviata soltanto dopo il commit
+            eventPublisher.publishEvent(
+                    new StateChanged(groupId, eventId)
+            );
+
+            return;
+        }
+
+        //Le sessioni in presenza mantengono il comportamento precedente
         requireSupportedType(event);
-
-
-
-        // Eliminazione logica: non cancelliamo la riga dal database.
-        event.delete(Instant.now());
+        event.delete(now);
     }
 
     private GroupCalendarEvent lockEvent(Long groupId, Long eventId) {

@@ -27,7 +27,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Propagation;
-
+import it.domrita.meevy.pomodoro.group.model.GroupPomodoro;
+import it.domrita.meevy.pomodoro.group.repository.PomodoroRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -41,6 +42,7 @@ public class ParticipantService {
     private final EventRepository eventRepository;
     private final ParticipantRepository participantRepository;
     private final CurrentUserIdProvider currentUserIdProvider;
+    private final PomodoroRepository pomodoroRepository;
 
     @Transactional
     public ParticipantResponse join(Long groupId, Long eventId) {
@@ -53,8 +55,6 @@ public class ParticipantService {
         GroupMembership membership = requireMembership(groupId, userId);
 
         GroupCalendarEvent event = lockEvent(groupId, eventId);
-        // Le iscrizioni gestite qui riguardano solo le sessioni in presenza.
-        requirePresence(event);
 
         Optional<GroupEventParticipant> existing =
                 participantRepository.findByEvent_IdAndUser_Id(
@@ -81,16 +81,34 @@ public class ParticipantService {
             }
         }
 
-        // Consente l'iscrizione anche a sessione iniziata,
-        // ma non dopo il suo orario di fine.
+        //Consente l'iscrizione anche a sessione iniziata,ma non dopo il suo orario di fine.
 
         Instant now = Instant.now();
 
-        if (!now.isBefore(event.getScheduledEndAt())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "La sessione è già terminata."
-            );
+        if (event.getType() == EventType.IN_PRESENCE_SESSION) {
+
+            //La sessione in presenza termina all'orario previsto.
+            if (!now.isBefore(event.getScheduledEndAt())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "La sessione è già terminata."
+                );
+            }
+
+        } else if (event.getType() == EventType.POMODORO_SESSION) {
+
+            //Per il Pomodoro conta lo stato effettivo del timer:
+            //le pause manuali possono prolungare la sessione.
+            GroupPomodoro pomodoro = pomodoroRepository
+                    .findByEvent_IdAndEvent_Group_Id(eventId, groupId)
+                    .orElseThrow(() -> new EventNotFoundException(eventId));
+
+            if (pomodoro.isFinished()) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Il Pomodoro è già terminato."
+                );
+            }
         }
 
         long joined = participantRepository.countByEvent_IdAndStatus(
@@ -285,11 +303,22 @@ public class ParticipantService {
                 .findByIdForUpdate(groupId, eventId)
                 .orElseThrow(() -> new EventNotFoundException(eventId));
 
-        requirePresence(event);
+        requireSession(event);
 
         return event;
     }
 
+    private void requireSession(GroupCalendarEvent event) {
+
+        if (event.getType() != EventType.IN_PRESENCE_SESSION
+                && event.getType() != EventType.POMODORO_SESSION) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Questo evento non supporta le iscrizioni."
+            );
+        }
+    }
     private void requirePresence(GroupCalendarEvent event) {
 
         if (event.getType() != EventType.IN_PRESENCE_SESSION) {
