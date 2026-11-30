@@ -19,8 +19,11 @@ import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
-
+import it.domrita.meevy.pomodoro.group.repository.PomodoroRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
+import it.domrita.meevy.pomodoro.group.model.GroupPomodoro;
+import it.domrita.meevy.pomodoro.group.service.GroupPomodoroService.StateChanged;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -47,6 +50,8 @@ class CalendarServiceTest {
     @Mock private ParticipantRepository participantRepository;
     @Mock private CurrentUserIdProvider currentUserIdProvider;
     @Mock private CreationStrategy presenceStrategy;
+    @Mock private PomodoroRepository pomodoroRepository;
+    @Mock private ApplicationEventPublisher eventPublisher;
 
     private CalendarService service;
     private StudyGroup group;
@@ -67,7 +72,9 @@ class CalendarServiceTest {
                 userRepository,
                 currentUserIdProvider,
                 participantRepository,
-                eventRepository
+                eventRepository,
+                pomodoroRepository,
+                eventPublisher
         );
 
         group = CalendarTestData.group();
@@ -614,22 +621,34 @@ class CalendarServiceTest {
     }
 
     @Test
-    void rejectsPomodoroDelete() {
+    void deletesPomodoro() {
 
         allow(GroupRole.OWNER, true);
 
-        GroupCalendarEvent pomodoro = CalendarTestData.event(
+        GroupCalendarEvent event = CalendarTestData.event(
                 EventType.POMODORO_SESSION,
                 creator
         );
 
-        lock(pomodoro);
+        lock(event);
 
-        assertStatus(409, () ->
-                service.deleteEvent(GROUP_ID, EVENT_ID)
+        GroupPomodoro pomodoro = mock(GroupPomodoro.class);
+
+        when(pomodoroRepository.findByIdForUpdate(GROUP_ID, EVENT_ID))
+                .thenReturn(Optional.of(pomodoro));
+
+        when(pomodoro.isActive()).thenReturn(true);
+
+        service.deleteEvent(GROUP_ID, EVENT_ID);
+
+        assertTrue(event.isDeleted());
+
+        verify(pomodoro).checkExpiration(any(Instant.class));
+        verify(pomodoro).cancel(any(Instant.class));
+
+        verify(eventPublisher).publishEvent(
+                any(StateChanged.class)
         );
-
-        assertFalse(pomodoro.isDeleted());
     }
 
     @Test
@@ -678,7 +697,9 @@ class CalendarServiceTest {
                         userRepository,
                         currentUserIdProvider,
                         participantRepository,
-                        eventRepository
+                        eventRepository,
+                        pomodoroRepository,
+                        eventPublisher
                 )
         );
     }

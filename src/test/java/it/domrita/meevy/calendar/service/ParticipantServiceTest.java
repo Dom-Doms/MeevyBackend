@@ -19,6 +19,7 @@ import it.domrita.meevy.group.repository.StudyGroupRepository;
 import it.domrita.meevy.group.role.GroupRole;
 import it.domrita.meevy.user.model.User;
 import org.junit.jupiter.api.BeforeEach;
+import it.domrita.meevy.pomodoro.group.repository.PomodoroRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -43,6 +44,7 @@ class ParticipantServiceTest {
     @Mock private EventRepository eventRepository;
     @Mock private ParticipantRepository participantRepository;
     @Mock private CurrentUserIdProvider currentUserIdProvider;
+    @Mock private PomodoroRepository pomodoroRepository;
 
     private ParticipantService service;
     private StudyGroup group;
@@ -51,8 +53,14 @@ class ParticipantServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new ParticipantService(groupRepository, membershipRepository,
-                eventRepository, participantRepository, currentUserIdProvider);
+        service = new ParticipantService(
+                groupRepository,
+                membershipRepository,
+                eventRepository,
+                participantRepository,
+                currentUserIdProvider,
+                pomodoroRepository
+        );
         group = CalendarTestData.group();
         user = CalendarTestData.user(CREATOR_ID);
         session = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, user);
