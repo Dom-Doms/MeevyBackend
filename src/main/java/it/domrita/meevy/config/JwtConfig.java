@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
-import it.domrita.meevy.role.AccountStatus;
+import it.domrita.meevy.user.role.AccountStatus;
 import it.domrita.meevy.user.repository.UserRepository;
 
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;

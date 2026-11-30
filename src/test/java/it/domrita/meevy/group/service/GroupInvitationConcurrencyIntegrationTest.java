@@ -83,7 +83,7 @@ public class GroupInvitationConcurrencyIntegrationTest {
     @Autowired
     private PlatformTransactionManager transactionManager;
 
-    @MockitoBean
+    @MockitoBean(name = "jwtCurrentUserIdProvider")
     private CurrentUserIdProvider currentUserIdProvider;
     @MockitoBean
     private ParticipantService participantService;

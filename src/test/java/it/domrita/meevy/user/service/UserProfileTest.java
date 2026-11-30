@@ -2,8 +2,8 @@
 package it.domrita.meevy.user.service;
 
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
-import it.domrita.meevy.role.AccountStatus;
-import it.domrita.meevy.role.PlatformRole;
+import it.domrita.meevy.user.role.AccountStatus;
+import it.domrita.meevy.user.role.PlatformRole;
 import it.domrita.meevy.user.controller.UserController;
 import it.domrita.meevy.user.dto.UserProfileResponse;
 import it.domrita.meevy.user.model.User;

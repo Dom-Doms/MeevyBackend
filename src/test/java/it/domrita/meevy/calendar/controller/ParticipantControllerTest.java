@@ -1,6 +1,5 @@
 package it.domrita.meevy.calendar.controller;
 
-import it.domrita.meevy.calendar.CalendarTestData;
 import it.domrita.meevy.calendar.dto.ParticipantResponse;
 import it.domrita.meevy.calendar.service.ParticipantService;
 import it.domrita.meevy.common.exception.GlobalExceptionHandler;

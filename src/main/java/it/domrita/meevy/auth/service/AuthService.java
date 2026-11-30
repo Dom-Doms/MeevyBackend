@@ -124,7 +124,7 @@ public class AuthService {
         User user = currentSession.getUser();
 
         // Non rinnovare sessioni di account non attivi.
-        if (user.getAccountStatus() != it.domrita.meevy.role.AccountStatus.ACTIVE) {
+        if (user.getAccountStatus() != it.domrita.meevy.user.role.AccountStatus.ACTIVE) {
             throw new InvalidRefreshTokenException();
         }
 
@@ -233,7 +233,7 @@ public class AuthService {
         }
 
         // Gli account non attivi non possono autenticarsi.
-        if (user.getAccountStatus() != it.domrita.meevy.role.AccountStatus.ACTIVE) {
+        if (user.getAccountStatus() != it.domrita.meevy.user.role.AccountStatus.ACTIVE) {
             throw new BadCredentialsException("Credenziali non valide.");
         }
 

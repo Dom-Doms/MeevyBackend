@@ -1,9 +1,9 @@
 package it.domrita.meevy.user.repository;
-import it.domrita.meevy.role.AccountStatus;
+import it.domrita.meevy.user.role.AccountStatus;
 
 import it.domrita.meevy.user.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
-import it.domrita.meevy.role.PlatformRole;
+import it.domrita.meevy.user.role.PlatformRole;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;

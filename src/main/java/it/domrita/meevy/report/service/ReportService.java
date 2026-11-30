@@ -18,8 +18,8 @@ import it.domrita.meevy.report.repository.ReportRepository;
 import it.domrita.meevy.report.role.*;
 import it.domrita.meevy.resource.model.FileResource;
 import it.domrita.meevy.resource.repository.FileResourceRepository;
-import it.domrita.meevy.role.AccountStatus;
-import it.domrita.meevy.role.PlatformRole;
+import it.domrita.meevy.user.role.AccountStatus;
+import it.domrita.meevy.user.role.PlatformRole;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
 

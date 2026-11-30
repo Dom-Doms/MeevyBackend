@@ -4,7 +4,7 @@ import it.domrita.meevy.admin.dto.AdminStatsResponse;
 import it.domrita.meevy.admin.dto.AdminUserResponse;
 import it.domrita.meevy.admin.dto.AdminUsersPageResponse;
 import it.domrita.meevy.admin.service.AdminService;
-import it.domrita.meevy.role.AccountStatus;
+import it.domrita.meevy.user.role.AccountStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

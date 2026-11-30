@@ -5,7 +5,7 @@ import it.domrita.meevy.calendar.role.EventType;
 import it.domrita.meevy.group.model.StudyGroup;
 import it.domrita.meevy.user.model.User;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
+
 
 import java.time.Instant;
 

@@ -3,8 +3,8 @@ package it.domrita.meevy.user.model;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import it.domrita.meevy.role.PlatformRole ;
-import it.domrita.meevy.role.AccountStatus ;
+import it.domrita.meevy.user.role.PlatformRole;
+import it.domrita.meevy.user.role.AccountStatus;
 import java.time.Instant;
 
 @Entity

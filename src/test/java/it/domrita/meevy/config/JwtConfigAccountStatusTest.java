@@ -1,6 +1,6 @@
 package it.domrita.meevy.config;
 
-import it.domrita.meevy.role.AccountStatus;
+import it.domrita.meevy.user.role.AccountStatus;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
