@@ -1,18 +1,18 @@
 
 package it.domrita.meevy.pomodoro.group.model;
-
 import it.domrita.meevy.calendar.role.EventType;
 import it.domrita.meevy.calendar.model.GroupCalendarEvent;
 import it.domrita.meevy.calendar.role.PomodoroStatus;
 import it.domrita.meevy.calendar.role.StartMode;
 import it.domrita.meevy.pomodoro.common.PomodoroSettings;
-
+import it.domrita.meevy.pomodoro.common.PomodoroCycleCalculator;
+import it.domrita.meevy.pomodoro.common.PomodoroCycleProgress;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 import java.time.Instant;
+import java.time.Duration;
 import java.util.Objects;
 
 @Entity
@@ -50,6 +50,10 @@ public class GroupPomodoro {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PomodoroStatus status;
+
+    @Transient
+    @Getter(AccessLevel.NONE)
+    private PomodoroState currentState;
 
     @Column(name = "started_at")
     private Instant startedAt;
@@ -104,10 +108,10 @@ public class GroupPomodoro {
         getTargetDurationSeconds();
 
         if (startMode == StartMode.NOW) {
-            this.status = PomodoroStatus.RUNNING;
+            transitionTo(PomodoroStatus.RUNNING);
             this.startedAt = event.getScheduledStartAt();
         } else {
-            this.status = PomodoroStatus.READY;
+            transitionTo(PomodoroStatus.READY);
         }
 
         this.accumulatedPauseSeconds = 0;
@@ -149,6 +153,38 @@ public class GroupPomodoro {
         );
     }
 
+    // Calcola il tempo trascorso senza contare le pause manuali.
+    public long elapsedSeconds(Instant now) {
+        Objects.requireNonNull(now);
+
+        if (startedAt == null) {
+            return 0;
+        }
+
+        Instant reference;
+
+        if (status == PomodoroStatus.PAUSED) {
+            reference = pausedAt;
+        } else if (endedAt != null) {
+            reference = endedAt;
+        } else {
+            reference = now;
+        }
+
+        if (reference.isBefore(startedAt)) {
+            throw new IllegalArgumentException(
+                    "L'orario non può precedere l'avvio."
+            );
+        }
+
+        long elapsed = Duration.between(
+                startedAt,
+                reference
+        ).getSeconds() - accumulatedPauseSeconds;
+
+        return Math.max(0, elapsed);
+    }
+
     public boolean isActive() {
         return status == PomodoroStatus.READY
                 || status == PomodoroStatus.RUNNING
@@ -158,5 +194,181 @@ public class GroupPomodoro {
     public boolean isFinished() {
         return status == PomodoroStatus.COMPLETED
                 || status == PomodoroStatus.CANCELLED;
+    }
+
+
+// I prossimi metodi non sono pubblici in quanto interni al modello
+
+
+    //Avvia una sessione programmata.
+    void begin(Instant now) {
+        Objects.requireNonNull(now);
+
+        if (now.isBefore(event.getScheduledStartAt())) {
+            throw new IllegalStateException(
+                    "La sessione non può iniziare prima dell'orario previsto."
+            );
+        }
+
+        startedAt = now;
+        transitionTo(PomodoroStatus.RUNNING);
+    }
+
+    // Registra l'inizio di una sospensione manuale.
+    void suspend(Instant now) {
+        Objects.requireNonNull(now);
+
+        if (elapsedSeconds(now) >= getTargetDurationSeconds()) {
+            throw new IllegalStateException(
+                    "La sessione è già terminata."
+            );
+        }
+
+        pausedAt = now;
+        transitionTo(PomodoroStatus.PAUSED);
+    }
+
+    //Riprende il timer e conta la pausa appena conclusa.
+    void continueFromPause(Instant now) {
+        closeManualPause(now);
+        transitionTo(PomodoroStatus.RUNNING);
+    }
+
+    //Completa la sessione e conta il tempo di studio programmato.
+    void finish(Instant now) {
+        Objects.requireNonNull(now);
+
+        long elapsed = elapsedSeconds(now);
+
+        PomodoroCycleProgress progress =
+                PomodoroCycleCalculator.calculate(
+                        getSettings(),
+                        elapsed
+                );
+
+        if (status == PomodoroStatus.PAUSED) {
+            closeManualPause(now);
+        }
+
+        actualStudySeconds = progress.plannedStudySeconds();
+        endedAt = now;
+        transitionTo(PomodoroStatus.COMPLETED);
+    }
+
+    //Annulla la sessione senza contare il tempo di studio.
+    void abort(Instant now) {
+        Objects.requireNonNull(now);
+
+        // Conserva il tempo di studio prima dell'interruzione .
+        long studySeconds = startedAt == null
+                ? 0L
+                : PomodoroCycleCalculator.calculate(
+                getSettings(),
+                elapsedSeconds(now)
+        ).plannedStudySeconds();
+
+        if (status == PomodoroStatus.PAUSED) {
+            closeManualPause(now);
+        } else if (status == PomodoroStatus.RUNNING) {
+            elapsedSeconds(now);
+        }
+
+        actualStudySeconds = studySeconds;
+        endedAt = now;
+        transitionTo(PomodoroStatus.CANCELLED);
+    }
+
+    //Completa automaticamente una sessione scaduta.
+    boolean finishIfExpired(Instant now) {
+        Objects.requireNonNull(now);
+
+        if (elapsedSeconds(now) < getTargetDurationSeconds()) {
+            return false;
+        }
+
+        Instant expectedEnd = startedAt.plusSeconds(
+                Math.addExact(
+                        getTargetDurationSeconds(),
+                        accumulatedPauseSeconds
+                )
+        );
+
+        finish(expectedEnd);
+
+        return true;
+    }
+
+    //Chiude una pausa manuale.
+    private void closeManualPause(Instant now) {
+        Objects.requireNonNull(now);
+
+        if (now.isBefore(pausedAt)) {
+            throw new IllegalArgumentException(
+                    "L'orario precede l'inizio della pausa."
+            );
+        }
+
+        accumulatedPauseSeconds = Math.addExact(
+                accumulatedPauseSeconds,
+                Duration.between(pausedAt, now).getSeconds()
+        );
+
+        pausedAt = null;
+    }
+
+
+    //Restituisce lo State corrente
+    private PomodoroState currentState() {
+        if (currentState == null) {
+            currentState = createState(status);
+        }
+
+        return currentState;
+    }
+
+    //Crea lo State corrispondente al valore del Pomodoro.
+    private static PomodoroState createState(PomodoroStatus status) {
+        return switch (Objects.requireNonNull(status)) {
+            case READY -> new ReadyState();
+            case RUNNING -> new RunningState();
+            case PAUSED -> new PausedState();
+            case COMPLETED -> new CompletedState();
+            case CANCELLED -> new CancelledState();
+        };
+    }
+
+    //Esegue una transizione aggiornando insieme lo stato e l'oggetto State corrente.
+    private void transitionTo(PomodoroStatus newStatus) {
+        PomodoroState nextState = createState(newStatus);
+
+        this.status = newStatus;
+        this.currentState = nextState;
+    }
+
+    // Ricostruisce lo State quando Hibernate carica o ricarica la sessione dal database.
+    @PostLoad
+    private void restoreState() {
+        this.currentState = createState(status);
+    }
+
+    //Delega le operazioni allo State corrente.
+    public void start(Instant now) {
+        currentState().start(this, now);
+    }
+
+    public void pause(Instant now) {
+        currentState().pause(this, now);
+    }
+
+    public void resume(Instant now) {
+        currentState().resume(this, now);
+    }
+
+    public void cancel(Instant now) {
+        currentState().cancel(this, now);
+    }
+
+    public boolean checkExpiration(Instant now) {
+        return currentState().finishIfExpired(this, now);
     }
 }

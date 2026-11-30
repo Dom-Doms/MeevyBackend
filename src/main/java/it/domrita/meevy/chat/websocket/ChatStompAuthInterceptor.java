@@ -1,6 +1,4 @@
 package it.domrita.meevy.chat.websocket;
-
-
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.messaging.Message;
@@ -23,6 +21,9 @@ public class ChatStompAuthInterceptor implements ChannelInterceptor {
 
     private static final String NOTIFICATION_DESTINATION =
             "/user/queue/group-message-notifications";
+
+    private static final String POMODORO_DESTINATION =
+            "/user/queue/group-pomodoro-notifications";
 
     private final JwtDecoder jwtDecoder;
 
@@ -80,7 +81,9 @@ public class ChatStompAuthInterceptor implements ChannelInterceptor {
             // Ricontrolliamo la validita' quando il client si iscrive.
             jwtDecoder.decode(auth.getToken().getTokenValue());
 
-            if (!NOTIFICATION_DESTINATION.equals(headers.getDestination())) {
+            if (!NOTIFICATION_DESTINATION.equals(headers.getDestination())
+                    && !POMODORO_DESTINATION.equals(headers.getDestination())) {
+
                 throw new AccessDeniedException(
                         "Destinazione WebSocket non consentita."
                 );
