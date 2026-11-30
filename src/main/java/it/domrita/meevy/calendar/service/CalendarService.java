@@ -81,9 +81,8 @@ public class CalendarService {
         }
     }
 
-    // Crea un evento utilizzando la strategia richiesta.
-     // La transazione comprende anche l'eventuale iscrizione automatica del creatore.
-
+    // Crea una sessione utilizzando la Strategy associata al tipo richiesto.
+    // La transazione comprende anche l'eventuale iscrizione automatica del creatore.
     @Transactional
     public GroupCalendarEvent create(
             Long groupId,
@@ -314,12 +313,18 @@ public class CalendarService {
 
     private void requireSupportedType(GroupCalendarEvent event) {
 
-        if (event.getType() != EventType.EVENT
-                && event.getType() != EventType.IN_PRESENCE_SESSION) {
+        /*
+         * La modifica e l'eliminazione gestite da questo Service
+         * riguardano le sessioni in presenza.
+         *
+         * Il Pomodoro possiede una propria gestione
+         * e sarà integrato nel modulo dedicato.
+         */
+        if (event.getType() != EventType.IN_PRESENCE_SESSION) {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Questo tipo di evento non è gestibile da questo modulo."
+                    "Questo tipo di sessione non è gestibile da questo modulo."
             );
         }
     }

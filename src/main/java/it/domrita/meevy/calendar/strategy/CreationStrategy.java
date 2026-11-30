@@ -8,9 +8,10 @@ import it.domrita.meevy.group.model.StudyGroup;
 import it.domrita.meevy.user.model.User;
 
 /*
- * Contratto comune per creare i diversi tipi di evento.
+ * Contratto comune per creare le sessioni del calendario.
  *
- * Ogni strategia implementa il proprio comportamento.
+ * Ogni Strategy gestisce la creazione
+ * secondo le regole del proprio tipo di sessione.
  */
 public interface CreationStrategy {
 

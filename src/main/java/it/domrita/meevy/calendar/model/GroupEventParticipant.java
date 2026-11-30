@@ -1,7 +1,6 @@
 
 package it.domrita.meevy.calendar.model;
 
-import it.domrita.meevy.calendar.role.EventType;
 import it.domrita.meevy.calendar.role.ParticipantStatus;
 import it.domrita.meevy.user.model.User;
 
@@ -58,11 +57,7 @@ public class GroupEventParticipant {
         this.user = Objects.requireNonNull(user);
         Objects.requireNonNull(now);
 
-        if (event.getType() == EventType.EVENT) {
-            throw new IllegalArgumentException(
-                    "Gli eventi generici non prevedono iscrizioni."
-            );
-        }
+
 
         if (event.getId() == null || user.getId() == null) {
             throw new IllegalArgumentException(

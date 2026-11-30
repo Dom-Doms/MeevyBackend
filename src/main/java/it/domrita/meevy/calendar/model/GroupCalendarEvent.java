@@ -178,13 +178,6 @@ public class GroupCalendarEvent {
 
         switch (type) {
 
-            case EVENT -> {
-                if (limit != null) {
-                    throw new IllegalArgumentException(
-                            "Un evento generico non prevede partecipanti."
-                    );
-                }
-            }
 
             case IN_PRESENCE_SESSION -> {
                 if (location == null || location.isBlank()) {
