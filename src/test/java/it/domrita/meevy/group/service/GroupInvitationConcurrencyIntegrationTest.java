@@ -41,6 +41,8 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import it.domrita.meevy.resource.service.ResourceService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @DataJpaTest(showSql = false)
 @AutoConfigureTestDatabase(
@@ -85,6 +87,8 @@ public class GroupInvitationConcurrencyIntegrationTest {
     private CurrentUserIdProvider currentUserIdProvider;
     @MockitoBean
     private ParticipantService participantService;
+    @MockitoBean
+    private ResourceService resourceService;
 
     //Ogni thread deve avere il proprio utente autenticato
     private final ThreadLocal<Long> currentUser =
