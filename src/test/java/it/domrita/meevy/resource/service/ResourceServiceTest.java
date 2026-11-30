@@ -47,6 +47,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import it.domrita.meevy.group.exception.GroupNotFoundException;
+
+
 @ExtendWith(MockitoExtension.class)
 class ResourceServiceTest {
 
@@ -740,6 +743,53 @@ class ResourceServiceTest {
 
         verifyNoInteractions(storageService);
     }
+
+    @Test
+    void uploadAsUser_usaIdentitaEsplicitaSenzaJwt() {
+        User user = mock(User.class);
+
+        when(userRepository.findById(USER_ID))
+                .thenReturn(Optional.of(user));
+
+        when(storageService.save(any(InputStream.class)))
+                .thenReturn(STORAGE_KEY);
+
+        mockTransaction();
+        mockSuccessfulSave();
+
+        ResourceResponse result = resourceService.uploadAsUser(
+                validFile(),
+                null,
+                USER_ID
+        );
+
+        assertEquals(RESOURCE_ID, result.id());
+
+        verify(userRepository).findById(USER_ID);
+        verifyNoInteractions(currentUserIdProvider);
+    }
+
+    @Test
+    void validateBatchDestination_rifiutaUtenteNonMembro() {
+        when(groupMembershipRepository
+                .findByGroup_IdAndUser_Id(4L, USER_ID))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                GroupNotFoundException.class,
+                () -> resourceService.validateBatchDestination(
+                        USER_ID,
+                        null,
+                        4L
+                )
+        );
+
+        verifyNoInteractions(
+                storageService,
+                resourceRepository
+        );
+    }
+
 
     @Test
     void delete_erroreFilesystemGeneraEccezione() {

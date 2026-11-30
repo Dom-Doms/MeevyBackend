@@ -15,6 +15,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import it.domrita.meevy.resource.dto.BatchUploadResponse;
+import it.domrita.meevy.resource.service.BatchUploadService;
+
+
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -24,6 +28,9 @@ import java.util.List;
 public class GroupResourceController {
 
     private final ResourceService resourceService;
+
+    private final BatchUploadService batchUploadService;
+
 
     // Carica un documento nel gruppo.
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -113,4 +120,20 @@ public class GroupResourceController {
 
         return ResponseEntity.noContent().build();
     }
+
+
+    // Caricamento concorrente di più documenti personali.
+    @PostMapping(
+            value = "/batch",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<BatchUploadResponse> uploadBatch(
+            @RequestPart("files") MultipartFile[] files,
+            @RequestParam(required = false) Long subjectId
+    ) {
+        return ResponseEntity.ok(
+                batchUploadService.uploadPersonal(files, subjectId)
+        );
+    }
+
 }

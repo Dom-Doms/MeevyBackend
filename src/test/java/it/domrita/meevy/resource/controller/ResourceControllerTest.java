@@ -36,6 +36,9 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import it.domrita.meevy.resource.service.BatchUploadService;
+
+
 @ExtendWith(MockitoExtension.class)
 class ResourceControllerTest {
 
@@ -48,12 +51,17 @@ class ResourceControllerTest {
     @Mock
     private ResourceService resourceService;
 
+    @Mock
+    private BatchUploadService batchUploadService;
+
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders
-                .standaloneSetup(new ResourceController(resourceService))
+                .standaloneSetup(
+                        new ResourceController(resourceService, batchUploadService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }

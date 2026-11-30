@@ -78,6 +78,8 @@ public class ResourceService {
                 new TransactionTemplate(transactionManager);
     }
 
+
+
     // Carica un documento personale.
     public ResourceResponse upload(
             MultipartFile file,
@@ -100,6 +102,54 @@ public class ResourceService {
         return uploadResource(file, null, groupId);
     }
 
+
+    // Utilizzato dai worker del batch: l'identità dell'utente
+// è stata acquisita sul thread autenticato della richiesta.
+    ResourceResponse uploadAsUser(
+            MultipartFile file,
+            Long subjectId,
+            Long userId
+    ) {
+        if (userId == null) {
+            throw new IllegalArgumentException("Utente obbligatorio.");
+        }
+
+        return uploadResource(file, subjectId, null, userId);
+    }
+
+    ResourceResponse uploadToGroupAsUser(
+            Long groupId,
+            MultipartFile file,
+            Long userId
+    ) {
+        if (groupId == null || userId == null) {
+            throw new IllegalArgumentException(
+                    "Gruppo e utente sono obbligatori."
+            );
+        }
+
+        return uploadResource(file, null, groupId, userId);
+    }
+
+    // Verifica la destinazione prima di accodare i file.
+    void validateBatchDestination(
+            Long userId,
+            Long subjectId,
+            Long groupId
+    ) {
+        if (userId == null) {
+            throw new IllegalArgumentException("Utente obbligatorio.");
+        }
+
+        if (groupId == null) {
+            findOwnedSubject(subjectId, userId);
+        } else {
+            requireMembership(groupId, userId);
+        }
+    }
+
+
+
     /*
      * Gestisce il salvataggio sia dei file personali
      * sia dei documenti appartenenti ai gruppi.
@@ -107,10 +157,20 @@ public class ResourceService {
      * Un file personale può avere una materia.
      * Un file del gruppo appartiene invece al gruppo stesso.
      */
+
     private ResourceResponse uploadResource(
             MultipartFile file,
             Long subjectId,
             Long groupId
+    ) {
+        return uploadResource(file, subjectId, groupId, null);
+    }
+
+    private ResourceResponse uploadResource(
+            MultipartFile file,
+            Long subjectId,
+            Long groupId,
+            Long authenticatedUserId
     ) {
         if (file == null || file.isEmpty()) {
             throw new InvalidResourceException(
@@ -120,7 +180,11 @@ public class ResourceService {
 
         String filename = cleanFilename(file.getOriginalFilename());
 
-        Long userId = currentUserIdProvider.getCurrentUserId();
+
+        Long userId = authenticatedUserId != null
+                ? authenticatedUserId
+                : currentUserIdProvider.getCurrentUserId();
+
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalStateException(
