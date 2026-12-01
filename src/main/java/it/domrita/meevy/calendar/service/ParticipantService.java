@@ -189,7 +189,7 @@ public class ParticipantService {
 
         GroupCalendarEvent event = lockEvent(groupId, eventId);
 
-        requirePresence(event);
+        requireSession(event);
 
         boolean creator = event.getCreator().getId().equals(userId);
 
