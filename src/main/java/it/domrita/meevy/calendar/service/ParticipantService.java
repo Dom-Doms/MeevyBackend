@@ -239,7 +239,8 @@ public class ParticipantService {
                 .findByIdAndGroup_IdAndDeletedAtIsNull(eventId, groupId)
                 .orElseThrow(() -> new EventNotFoundException(eventId));
 
-        requirePresence(event);
+        //Entrambi gli eventi(sessione e pomodoro) permettono di consultare gli iscritti.
+        requireSession(event);
 
         // Mostriamo soltanto gli utenti attualmente iscritti.
         return participantRepository
