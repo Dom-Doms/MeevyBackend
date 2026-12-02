@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class FileResourceTest {
 
     @Test
-    void createResource_salvaCorrettamenteIDati() {
+    void createsResource() {
 
         // Creiamo un utente e una sua materia
         User user = new User(
@@ -46,7 +46,7 @@ class FileResourceTest {
     }
 
     @Test
-    void createResource_rifiutaDimensioneNonValida() {
+    void rejectsInvalidSize() {
 
         User user = new User(
                 "test@example.com",

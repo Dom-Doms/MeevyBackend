@@ -28,7 +28,7 @@ class LocalFileStorageServiceTest {
     }
 
     @Test
-    void save_creaFileConUUID() throws Exception {
+    void savesWithUuid() throws Exception {
 
         byte[] contenuto = "Appunti di Analisi 1"
                 .getBytes(StandardCharsets.UTF_8);
@@ -48,7 +48,7 @@ class LocalFileStorageServiceTest {
     }
 
     @Test
-    void load_restituisceIlContenutoSalvato() throws Exception {
+    void loadsContent() throws Exception {
 
         byte[] contenuto = "Documento di prova"
                 .getBytes(StandardCharsets.UTF_8);
@@ -70,7 +70,7 @@ class LocalFileStorageServiceTest {
     }
 
     @Test
-    void delete_eliminaIlFileFisico() {
+    void deletesFile() {
 
         String key = storageService.save(
                 new ByteArrayInputStream("Test".getBytes())
@@ -87,7 +87,7 @@ class LocalFileStorageServiceTest {
     }
 
     @Test
-    void load_rifiutaChiaveNonValida() {
+    void rejectsInvalidKey() {
 
         assertThrows(
                 IllegalArgumentException.class,
@@ -96,7 +96,7 @@ class LocalFileStorageServiceTest {
     }
 
     @Test
-    void load_rifiutaFileInesistente() {
+    void rejectsMissingFile() {
 
         String key = UUID.randomUUID().toString();
 

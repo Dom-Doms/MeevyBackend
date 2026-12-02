@@ -71,7 +71,7 @@ class ResourceBatchControllerTest {
     }
 
     @Test
-    void uploadBatch_restituisceRisultati() throws Exception {
+    void returnsResults() throws Exception {
 
         BatchUploadResponse response =
                 new BatchUploadResponse(
@@ -119,7 +119,7 @@ class ResourceBatchControllerTest {
     }
 
     @Test
-    void uploadBatch_restituisceSuccessoParziale()
+    void partialSuccess()
             throws Exception {
 
         BatchUploadResponse response =
@@ -161,7 +161,7 @@ class ResourceBatchControllerTest {
     }
 
     @Test
-    void uploadBatch_senzaFileRestituisce400()
+    void rejectsEmptyBatch()
             throws Exception {
 
         mockMvc.perform(
@@ -173,7 +173,7 @@ class ResourceBatchControllerTest {
     }
 
     @Test
-    void uploadBatch_batchNonValidoRestituisce400()
+    void rejectsInvalidBatch()
             throws Exception {
 
         when(batchUploadService.uploadPersonal(

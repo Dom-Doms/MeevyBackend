@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class PomodoroCycleCalculatorTest {
 
     @Test
-    void shouldCalculateThirdStudyCycleAfterSeventyMinutes() {
+    void calculatesThirdCycle() {
 
         PomodoroSettings settings =
                 new PomodoroSettings(1500, 300, 10800);
@@ -24,7 +24,7 @@ class PomodoroCycleCalculatorTest {
     }
 
     @Test
-    void shouldSwitchToBreakAfterStudyDuration() {
+    void switchesToBreak() {
 
         PomodoroSettings settings =
                 new PomodoroSettings(1500, 300, 10800);
@@ -37,7 +37,7 @@ class PomodoroCycleCalculatorTest {
     }
 
     @Test
-    void shouldCompleteAfterTargetDuration() {
+    void completesOnTime() {
 
         PomodoroSettings settings =
                 new PomodoroSettings(1500, 300, 10800);
@@ -53,7 +53,7 @@ class PomodoroCycleCalculatorTest {
     }
 
     @Test
-    void shouldRejectInvalidTargetDuration() {
+    void rejectsInvalidTarget() {
 
         assertThrows(
                 IllegalArgumentException.class,
@@ -62,7 +62,7 @@ class PomodoroCycleCalculatorTest {
     }
 
     @Test
-    void shouldRejectNegativeElapsedTime() {
+    void rejectsNegativeElapsed() {
 
         PomodoroSettings settings =
                 new PomodoroSettings(1500, 300, 10800);

@@ -73,7 +73,7 @@ class PersonalPomodoroServiceTest {
      * 1. Creazione di una sessione valida.
      */
     @Test
-    void shouldCreateReadySession() {
+    void createsReadySession() {
         User user = mock(User.class);
         Subject subject = mock(Subject.class);
 
@@ -110,7 +110,7 @@ class PersonalPomodoroServiceTest {
      * 2. Non permette due sessioni non terminate.
      */
     @Test
-    void shouldRejectSecondActiveSession() {
+    void rejectsSecondActive() {
         PersonalPomodoroSession existing = newSession();
 
         when(pomodoroRepository.findByUser_IdAndStatusIn(
@@ -131,7 +131,7 @@ class PersonalPomodoroServiceTest {
      * inesistente o appartenente a un altro utente.
      */
     @Test
-    void shouldRejectSubjectNotOwnedByUser() {
+    void rejectsForeignSubject() {
         when(pomodoroRepository.findByUser_IdAndStatusIn(
                 eq(USER_ID), anyCollection()
         )).thenReturn(Optional.empty());
@@ -153,7 +153,7 @@ class PersonalPomodoroServiceTest {
      * 4. Avvio corretto della sessione.
      */
     @Test
-    void shouldStartReadySession() {
+    void startsSession() {
         PersonalPomodoroSession session = newSession();
 
         when(pomodoroRepository.findByIdAndUser_Id(
@@ -173,7 +173,7 @@ class PersonalPomodoroServiceTest {
      * la stessa sessione.
      */
     @Test
-    void shouldRejectStartingTwice() {
+    void rejectsRepeatedStart() {
         PersonalPomodoroSession session = newSession();
 
         when(pomodoroRepository.findByIdAndUser_Id(
@@ -193,7 +193,7 @@ class PersonalPomodoroServiceTest {
      * non appartenente all'utente.
      */
     @Test
-    void shouldRejectSessionNotOwnedByUser() {
+    void rejectsForeignSession() {
         when(pomodoroRepository.findByIdAndUser_Id(
                 SESSION_ID, USER_ID
         )).thenReturn(Optional.empty());
@@ -208,7 +208,7 @@ class PersonalPomodoroServiceTest {
      * 7. Verifica pausa e ripresa.
      */
     @Test
-    void shouldPauseAndResumeSession() {
+    void pausesAndResumes() {
         PersonalPomodoroSession session = newSession();
 
         session.start(Instant.now().minusSeconds(30));
@@ -235,7 +235,7 @@ class PersonalPomodoroServiceTest {
      * quando si richiede quella corrente.
      */
     @Test
-    void shouldCompleteExpiredCurrentSession() {
+    void completesExpiredCurrent() {
         PersonalPomodoroSession session =
                 new PersonalPomodoroSession(
                         mock(User.class),
@@ -271,7 +271,7 @@ class PersonalPomodoroServiceTest {
      * 9. Annullamento di una sessione READY.
      */
     @Test
-    void shouldCancelReadySession() {
+    void cancelsReady() {
         PersonalPomodoroSession session = newSession();
 
         when(pomodoroRepository.findByIdAndUser_Id(
@@ -294,7 +294,7 @@ class PersonalPomodoroServiceTest {
      * 10. Modifica la configurazione di una sessione READY.
      */
     @Test
-    void shouldUpdateReadySession() {
+    void updatesReady() {
         PersonalPomodoroSession session = newSession();
         Subject newSubject = mock(Subject.class);
 
@@ -328,7 +328,7 @@ class PersonalPomodoroServiceTest {
      * 11. Non permette di modificare una sessione avviata.
      */
     @Test
-    void shouldRejectUpdatingRunningSession() {
+    void rejectsRunningUpdate() {
         PersonalPomodoroSession session = newSession();
 
         session.start(Instant.now().minusSeconds(30));
@@ -363,7 +363,7 @@ class PersonalPomodoroServiceTest {
      * e contabilizza il tempo di studio.
      */
     @Test
-    void shouldCompleteSessionEarly() {
+    void completesEarly() {
         PersonalPomodoroSession session = newSession();
 
         session.start(Instant.now().minusSeconds(100));
@@ -391,7 +391,7 @@ class PersonalPomodoroServiceTest {
      * Deve prima essere completata automaticamente.
      */
     @Test
-    void shouldRejectPausingExpiredSession() {
+    void rejectsExpiredPause() {
         PersonalPomodoroSession session =
                 new PersonalPomodoroSession(
                         mock(User.class),
@@ -424,7 +424,7 @@ class PersonalPomodoroServiceTest {
      * precedente è scaduta.
      */
     @Test
-    void shouldCreateAfterPreviousSessionExpired() {
+    void createsAfterExpiry() {
         PersonalPomodoroSession expired =
                 new PersonalPomodoroSession(
                         mock(User.class),
@@ -477,7 +477,7 @@ class PersonalPomodoroServiceTest {
      * e riconcilia quelle scadute.
      */
     @Test
-    void shouldReconcileExpiredSessionsInHistory() {
+    void reconcilesHistory() {
         PersonalPomodoroSession expired =
                 new PersonalPomodoroSession(
                         mock(User.class),

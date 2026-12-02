@@ -89,7 +89,7 @@ class ResourceControllerTest {
     // UPLOAD
 
     @Test
-    void upload_restituisceCreated() throws Exception {
+    void uploadsFile() throws Exception {
 
         MockMultipartFile file = validFile();
 
@@ -110,7 +110,7 @@ class ResourceControllerTest {
     }
 
     @Test
-    void upload_senzaMateriaRestituisceCreated() throws Exception {
+    void uploadsWithoutSubject() throws Exception {
 
         MockMultipartFile file = validFile();
 
@@ -131,7 +131,7 @@ class ResourceControllerTest {
     }
 
     @Test
-    void upload_senzaFileRestituisceBadRequest() throws Exception {
+    void rejectsMissingFile() throws Exception {
 
         mockMvc.perform(multipart("/resources")
                         .param("subjectId", "5"))
@@ -144,7 +144,7 @@ class ResourceControllerTest {
     // ELENCO DEI DOCUMENTI
 
     @Test
-    void getAll_restituisceListaDocumenti() throws Exception {
+    void listsFiles() throws Exception {
 
         when(resourceService.getAll(null))
                 .thenReturn(List.of(response(null)));
@@ -160,7 +160,7 @@ class ResourceControllerTest {
     }
 
     @Test
-    void getAll_filtraPerMateria() throws Exception {
+    void filtersBySubject() throws Exception {
 
         when(resourceService.getAll(SUBJECT_ID))
                 .thenReturn(List.of(response(SUBJECT_ID)));
@@ -177,7 +177,7 @@ class ResourceControllerTest {
     // DETTAGLIO DOCUMENTO
 
     @Test
-    void getById_restituisceMetadati() throws Exception {
+    void returnsMetadata() throws Exception {
 
         when(resourceService.getById(RESOURCE_ID))
                 .thenReturn(response(SUBJECT_ID));
@@ -198,7 +198,7 @@ class ResourceControllerTest {
     // DOWNLOAD
 
     @Test
-    void download_restituisceFileEHeaderCorretti() throws Exception {
+    void downloadsFile() throws Exception {
 
         ByteArrayResource content =
                 new ByteArrayResource(FILE_CONTENT);
@@ -240,7 +240,7 @@ class ResourceControllerTest {
     // ELIMINAZIONE
 
     @Test
-    void delete_restituisceNoContent() throws Exception {
+    void deletesFile() throws Exception {
 
         mockMvc.perform(delete("/resources/{id}", RESOURCE_ID))
 
@@ -253,7 +253,7 @@ class ResourceControllerTest {
     // GESTIONE DEGLI ERRORI
 
     @Test
-    void getById_fileNonTrovatoRestituisce404() throws Exception {
+    void fileNotFound() throws Exception {
 
         when(resourceService.getById(RESOURCE_ID))
                 .thenThrow(
@@ -268,7 +268,7 @@ class ResourceControllerTest {
     }
 
     @Test
-    void upload_fileNonValidoRestituisce400() throws Exception {
+    void rejectsInvalidFile() throws Exception {
 
         when(resourceService.upload(
                 any(MultipartFile.class), isNull()
@@ -287,7 +287,7 @@ class ResourceControllerTest {
     }
 
     @Test
-    void getAll_materiaNonTrovataRestituisce404() throws Exception {
+    void subjectNotFound() throws Exception {
 
         when(resourceService.getAll(SUBJECT_ID))
                 .thenThrow(
@@ -303,7 +303,7 @@ class ResourceControllerTest {
     }
 
     @Test
-    void download_erroreStorageRestituisce500() throws Exception {
+    void handlesStorageError() throws Exception {
 
         when(resourceService.download(RESOURCE_ID))
                 .thenThrow(
@@ -323,7 +323,7 @@ class ResourceControllerTest {
     }
 
     @Test
-    void delete_fileNonTrovatoRestituisce404() throws Exception {
+    void deleteMissingFile() throws Exception {
 
         doThrow(new ResourceNotFoundException(RESOURCE_ID))
                 .when(resourceService)

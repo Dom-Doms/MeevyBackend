@@ -100,7 +100,7 @@ class PersonalPomodoroControllerTest {
      * 1. Creazione corretta: HTTP 201.
      */
     @Test
-    void shouldCreateSession() throws Exception {
+    void createsSession() throws Exception {
         PersonalPomodoroSession session = newSession();
 
         when(service.create(
@@ -136,7 +136,7 @@ class PersonalPomodoroControllerTest {
      * 2. Dati non validi: HTTP 400.
      */
     @Test
-    void shouldRejectInvalidRequest() throws Exception {
+    void rejectsInvalidRequest() throws Exception {
         String invalidRequest = """
                 {
                     "subjectId": 0,
@@ -164,7 +164,7 @@ class PersonalPomodoroControllerTest {
      * 3. JSON malformato: HTTP 400.
      */
     @Test
-    void shouldRejectMalformedJson() throws Exception {
+    void rejectsBadJson() throws Exception {
         mockMvc.perform(post(BASE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"subjectId\":"))
@@ -180,7 +180,7 @@ class PersonalPomodoroControllerTest {
      * 4. Modifica configurazione: HTTP 200.
      */
     @Test
-    void shouldUpdateReadySession() throws Exception {
+    void updatesReadySession() throws Exception {
         PersonalPomodoroSession session = newSession();
 
         when(service.updateReady(
@@ -204,7 +204,7 @@ class PersonalPomodoroControllerTest {
      * completamento e annullamento.
      */
     @Test
-    void shouldExposeSessionActions() throws Exception {
+    void exposesActions() throws Exception {
 
         Instant now = Instant.now();
 
@@ -261,7 +261,7 @@ class PersonalPomodoroControllerTest {
 
 
     @Test
-    void shouldReturnCurrentSession() throws Exception {
+    void returnsCurrent() throws Exception {
 
         // Prima crea la sessione, completando i mock interni.
         PersonalPomodoroSession session = newSession();
@@ -281,7 +281,7 @@ class PersonalPomodoroControllerTest {
      * 7. Nessuna sessione corrente: HTTP 204.
      */
     @Test
-    void shouldReturnNoContentWhenNoCurrentSession()
+    void noCurrentSession()
             throws Exception {
 
         when(service.getCurrent()).thenReturn(Optional.empty());
@@ -295,7 +295,7 @@ class PersonalPomodoroControllerTest {
      * 8. Recupero tramite ID: HTTP 200.
      */
     @Test
-    void shouldGetSessionById() throws Exception {
+    void getsSession() throws Exception {
         PersonalPomodoroSession session = newSession();
 
         when(service.getById(SESSION_ID))
@@ -312,7 +312,7 @@ class PersonalPomodoroControllerTest {
      * 9. Recupero dello storico paginato.
      */
     @Test
-    void shouldReturnPaginatedHistory() throws Exception {
+    void paginatesHistory() throws Exception {
 
         var pageable = PageRequest.of(0, 20);
 
@@ -342,7 +342,7 @@ class PersonalPomodoroControllerTest {
      * HTTP 404.
      */
     @Test
-    void shouldReturnNotFoundForUnknownSession()
+    void sessionNotFound()
             throws Exception {
 
         when(service.getById(SESSION_ID))
@@ -361,7 +361,7 @@ class PersonalPomodoroControllerTest {
      * all'utente: HTTP 404.
      */
     @Test
-    void shouldReturnNotFoundForUnknownSubject()
+    void subjectNotFound()
             throws Exception {
 
         when(service.create(
@@ -385,7 +385,7 @@ class PersonalPomodoroControllerTest {
      * HTTP 409.
      */
     @Test
-    void shouldReturnConflictForAlreadyActiveSession()
+    void rejectsActiveSession()
             throws Exception {
 
         when(service.create(
@@ -409,7 +409,7 @@ class PersonalPomodoroControllerTest {
      * HTTP 409.
      */
     @Test
-    void shouldReturnConflictForInvalidState()
+    void rejectsInvalidState()
             throws Exception {
 
         when(service.pause(SESSION_ID))

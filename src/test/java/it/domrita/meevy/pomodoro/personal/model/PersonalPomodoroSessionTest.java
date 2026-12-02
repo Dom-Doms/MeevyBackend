@@ -27,7 +27,7 @@ class PersonalPomodoroSessionTest {
     }
 
     @Test
-    void shouldCreateSessionInReadyState() {
+    void createsReadySession() {
         PersonalPomodoroSession session = createSession();
 
         assertEquals(PersonalPomodoroStatus.READY, session.getStatus());
@@ -35,7 +35,7 @@ class PersonalPomodoroSessionTest {
     }
 
     @Test
-    void shouldStartSession() {
+    void startsSession() {
         PersonalPomodoroSession session = createSession();
 
         session.start(t0);
@@ -45,7 +45,7 @@ class PersonalPomodoroSessionTest {
     }
 
     @Test
-    void shouldRejectStartingTwice() {
+    void rejectsRepeatedStart() {
         PersonalPomodoroSession session = createSession();
 
         session.start(t0);
@@ -57,7 +57,7 @@ class PersonalPomodoroSessionTest {
     }
 
     @Test
-    void shouldExcludeManualPauseFromElapsedTime() {
+    void excludesPauseTime() {
         PersonalPomodoroSession session = createSession();
 
         session.start(t0);
@@ -75,7 +75,7 @@ class PersonalPomodoroSessionTest {
     }
 
     @Test
-    void shouldCompleteAutomaticallyAfterTargetDuration() {
+    void completesOnTime() {
         PersonalPomodoroSession session = createSession();
 
         session.start(t0);
@@ -90,7 +90,7 @@ class PersonalPomodoroSessionTest {
     }
 
     @Test
-    void shouldCancelWithoutCreditingStudyTime() {
+    void cancelsWithoutCredit() {
         PersonalPomodoroSession session = createSession();
 
         session.start(t0);

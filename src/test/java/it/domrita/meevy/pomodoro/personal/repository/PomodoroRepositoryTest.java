@@ -73,7 +73,7 @@ class PomodoroRepositoryTest {
      * soltanto dal suo proprietario.
      */
     @Test
-    void shouldFindSessionOnlyForOwner() {
+    void findsOwnedSession() {
         User owner = createUser();
         User otherUser = createUser();
         Subject subject = createSubject(owner);
@@ -111,7 +111,7 @@ class PomodoroRepositoryTest {
      * READY contemporanee per lo stesso utente.
      */
     @Test
-    void shouldRejectTwoActiveSessionsForSameUser() {
+    void rejectsSecondActive() {
         User user = createUser();
         Subject subject = createSubject(user);
 
@@ -138,7 +138,7 @@ class PomodoroRepositoryTest {
      * lo storico delle sessioni Pomodoro.
      */
     @Test
-    void shouldPreserveSessionAfterSubjectDeletion() {
+    void preservesSession() {
         User user = createUser();
         Subject subject = createSubject(user);
 

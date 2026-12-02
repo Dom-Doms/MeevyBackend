@@ -59,7 +59,7 @@ class GroupResourceBatchControllerTest {
     }
 
     @Test
-    void uploadBatch_caricaFileNelGruppo()
+    void uploadsGroupFiles()
             throws Exception {
 
         ResourceResponse resource = new ResourceResponse(
@@ -113,7 +113,7 @@ class GroupResourceBatchControllerTest {
     }
 
     @Test
-    void uploadBatch_utenteNonAutorizzatoRestituisce404()
+    void rejectsOutsider()
             throws Exception {
 
         when(batchUploadService.uploadGroup(
@@ -132,7 +132,7 @@ class GroupResourceBatchControllerTest {
     }
 
     @Test
-    void uploadBatch_senzaFileRestituisce400()
+    void rejectsEmptyBatch()
             throws Exception {
 
         mockMvc.perform(

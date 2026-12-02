@@ -75,7 +75,7 @@ class PomodoroTransactionTest {
      * rifiuta l'operazione richiesta.
      */
     @Test
-    void shouldPersistCompletionDespiteInvalidStateException() {
+    void persistsCompletionOnError() {
 
         // Crea un utente temporaneo.
         User user = userRepository.saveAndFlush(

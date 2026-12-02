@@ -86,7 +86,7 @@ class BatchUploadServiceTest {
     }
 
     @Test
-    void uploadPersonal_caricaTuttiIFile() {
+    void uploadsAllFiles() {
         authenticated();
 
         when(resourceService.uploadAsUser(
@@ -147,7 +147,7 @@ class BatchUploadServiceTest {
     }
 
     @Test
-    void uploadGroup_caricaNelGruppoCorretto() {
+    void uploadsGroupFiles() {
         authenticated();
 
         when(resourceService.uploadToGroupAsUser(
@@ -184,7 +184,7 @@ class BatchUploadServiceTest {
     }
 
     @Test
-    void uploadPersonal_erroreSingoloNonAnnullaGliAltri() {
+    void handlesPartialFailure() {
         authenticated();
 
         when(resourceService.uploadAsUser(
@@ -243,7 +243,7 @@ class BatchUploadServiceTest {
     }
 
     @Test
-    void uploadPersonal_rifiutaBatchVuoto() {
+    void rejectsEmptyBatch() {
         assertThrows(
                 InvalidResourceException.class,
                 () -> batchUploadService.uploadPersonal(
@@ -267,7 +267,7 @@ class BatchUploadServiceTest {
     }
 
     @Test
-    void uploadPersonal_rifiutaPiuDiCinqueFile() {
+    void rejectsOversizedBatch() {
         MultipartFile[] files = new MultipartFile[6];
 
         for (int i = 0; i < files.length; i++) {
@@ -288,7 +288,7 @@ class BatchUploadServiceTest {
     }
 
     @Test
-    void uploadGroup_rifiutaGruppoNullo() {
+    void rejectsNullGroup() {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> batchUploadService.uploadGroup(
@@ -301,7 +301,7 @@ class BatchUploadServiceTest {
     }
 
     @Test
-    void uploadGroup_utenteNonAutorizzatoNonAvviaWorker() {
+    void rejectsOutsider() {
         authenticated();
 
         doThrow(new GroupNotFoundException(GROUP_ID))
@@ -337,7 +337,7 @@ class BatchUploadServiceTest {
      */
     @Test
     @Timeout(15)
-    void uploadPersonal_treWorkerEseguonoContemporaneamente()
+    void runsThreeWorkers()
             throws Exception {
 
         authenticated();
@@ -417,7 +417,7 @@ class BatchUploadServiceTest {
 
     @Test
     @Timeout(15)
-    void uploadPersonal_mantieneOrdineOriginale()
+    void preservesOrder()
             throws Exception {
 
         authenticated();
@@ -481,7 +481,7 @@ class BatchUploadServiceTest {
      */
     @Test
     @Timeout(20)
-    void uploadPersonal_codaSaturaNonPerdeTask()
+    void preservesQueuedTasks()
             throws Exception {
 
         authenticated();
@@ -581,7 +581,7 @@ class BatchUploadServiceTest {
 
     @Test
     @Timeout(15)
-    void uploadPersonal_interruzioneRipristinaFlag()
+    void restoresInterrupt()
             throws Exception {
 
         authenticated();

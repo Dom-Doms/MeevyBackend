@@ -204,7 +204,7 @@ class ResourceServiceTest {
     // UPLOAD
 
     @Test
-    void upload_rifiutaFileNullo() {
+    void rejectsNullFile() {
 
         assertThrows(
                 InvalidResourceException.class,
@@ -215,7 +215,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_rifiutaFileVuoto() {
+    void rejectsEmptyFile() {
 
         MockMultipartFile file = new MockMultipartFile(
                 "file",
@@ -233,7 +233,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_rifiutaNomeNonValido() {
+    void rejectsInvalidName() {
 
         MockMultipartFile file = new MockMultipartFile(
                 "file",
@@ -251,7 +251,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_rifiutaMateriaNonAppartenenteAllUtente() {
+    void rejectsForeignSubject() {
 
         authenticatedUser();
 
@@ -268,7 +268,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_rifiutaUtenteNonPresente() {
+    void rejectsMissingUser() {
 
         currentUser();
 
@@ -284,7 +284,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_salvaFileEMetadatiConMateria() {
+    void uploadsWithSubject() {
 
         User user = authenticatedUser();
         Subject subject = subject();
@@ -332,7 +332,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_salvaFileSenzaMateria() {
+    void uploadsWithoutSubject() {
 
         authenticatedUser();
 
@@ -356,7 +356,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_usaContentTypePredefinito() {
+    void usesDefaultContentType() {
 
         authenticatedUser();
 
@@ -383,7 +383,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_rimuovePercorsoDalNomeOriginale() {
+    void stripsFilePath() {
 
         authenticatedUser();
 
@@ -410,7 +410,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_erroreStorageNonSalvaNelDatabase() {
+    void storageFailureSkipsSave() {
 
         authenticatedUser();
 
@@ -431,7 +431,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_erroreDatabaseEliminaFileFisico() {
+    void saveFailureDeletesFile() {
 
         authenticatedUser();
 
@@ -463,7 +463,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void upload_conservaErrorePuliziaComeSuppressed() {
+    void preservesCleanupError() {
 
         authenticatedUser();
 
@@ -502,7 +502,7 @@ class ResourceServiceTest {
     // ELENCO E DETTAGLIO
 
     @Test
-    void getAll_restituisceFilePersonali() {
+    void listsPersonalFiles() {
 
         currentUser();
 
@@ -521,7 +521,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void getAll_filtraPerMateria() {
+    void filtersBySubject() {
 
         currentUser();
 
@@ -545,7 +545,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void getAll_rifiutaMateriaNonAutorizzata() {
+    void rejectsForeignSubjectList() {
 
         currentUser();
 
@@ -562,7 +562,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void getById_restituisceMetadati() {
+    void returnsMetadata() {
 
         currentUser();
 
@@ -582,7 +582,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void getById_rifiutaFileNonAutorizzato() {
+    void rejectsForeignMetadata() {
 
         currentUser();
 
@@ -601,7 +601,7 @@ class ResourceServiceTest {
     // DOWNLOAD
 
     @Test
-    void download_restituisceFileENomeOriginale() {
+    void downloadsFile() {
 
         currentUser();
 
@@ -627,7 +627,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void download_fileFisicoMancanteGeneraErrore() {
+    void rejectsMissingPhysicalFile() {
 
         currentUser();
 
@@ -647,7 +647,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void download_rifiutaFileNonAutorizzato() {
+    void rejectsForeignDownload() {
 
         currentUser();
 
@@ -666,7 +666,7 @@ class ResourceServiceTest {
     // ELIMINAZIONE
 
     @Test
-    void delete_eliminaRecordEFileFisico() {
+    void deletesFileAndRecord() {
 
         currentUser();
         mockTransaction();
@@ -695,7 +695,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void delete_rifiutaFileNonAutorizzato() {
+    void rejectsForeignDelete() {
 
         currentUser();
         mockTransaction();
@@ -717,7 +717,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void delete_erroreDatabaseNonEliminaFileFisico() {
+    void deleteFailureKeepsFile() {
 
         currentUser();
         mockTransaction();
@@ -745,7 +745,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void uploadAsUser_usaIdentitaEsplicitaSenzaJwt() {
+    void uploadsAsUser() {
         User user = mock(User.class);
 
         when(userRepository.findById(USER_ID))
@@ -770,7 +770,7 @@ class ResourceServiceTest {
     }
 
     @Test
-    void validateBatchDestination_rifiutaUtenteNonMembro() {
+    void rejectsOutsiderBatch() {
         when(groupMembershipRepository
                 .findByGroup_IdAndUser_Id(4L, USER_ID))
                 .thenReturn(Optional.empty());
@@ -792,7 +792,7 @@ class ResourceServiceTest {
 
 
     @Test
-    void delete_erroreFilesystemGeneraEccezione() {
+    void handlesDeleteError() {
 
         currentUser();
         mockTransaction();

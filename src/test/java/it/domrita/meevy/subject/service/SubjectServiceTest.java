@@ -42,7 +42,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void createSubject_salvaMateriaAssociataAllUtente() {
+    void createsSubject() {
 
         // 1. PREPARAZIONE
         // Simuliamo un utente con ID 1.
@@ -80,7 +80,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void createSubject_utenteInesistente_nonSalvaMateria() {
+    void rejectsMissingUser() {
 
         // PREPARAZIONE: simuliamo un utente inesistente.
         Long userId = 999L;
@@ -105,7 +105,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void getAllSubjects_restituisceMaterieUtenteCorrente() {
+    void listsUserSubjects() {
 
         // PREPARAZIONE
         Long userId = 1L;
@@ -134,7 +134,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void getAllSubjects_nessunaMateria_restituisceListaVuota() {
+    void emptyList() {
 
         // PREPARAZIONE
         Long userId = 1L;
@@ -159,7 +159,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void getSubjectById_materiaEsistente_restituisceMateria() {
+    void getsSubject() {
 
         // PREPARAZIONE
         Long userId = 1L;
@@ -187,7 +187,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void getSubjectById_materiaInesistente_lanciaEccezione() {
+    void subjectNotFound() {
 
         // PREPARAZIONE
         Long userId = 1L;
@@ -213,7 +213,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void updateSubject_materiaEsistente_modificaNome() {
+    void updatesSubject() {
 
         // 1. PREPARAZIONE
         Long userId = 1L;
@@ -251,7 +251,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void updateSubject_materiaInesistente_lanciaEccezione() {
+    void updateMissingSubject() {
 
         // 1. PREPARAZIONE
         Long userId = 1L;
@@ -284,7 +284,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void deleteSubject_materiaEsistente_eliminaMateria() {
+    void deletesSubject() {
 
         // 1. PREPARAZIONE
         Long userId = 1L;
@@ -312,7 +312,7 @@ class SubjectServiceTest {
 
 
     @Test
-    void deleteSubject_materiaInesistente_lanciaEccezione() {
+    void deleteMissingSubject() {
 
         // 1. PREPARAZIONE
         Long userId = 1L;

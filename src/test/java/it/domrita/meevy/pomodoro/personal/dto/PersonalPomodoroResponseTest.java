@@ -39,7 +39,7 @@ class PersonalPomodoroResponseTest {
      * 1. Sessione READY: timer non ancora partito.
      */
     @Test
-    void shouldMapReadySession() {
+    void mapsReady() {
         PersonalPomodoroSession session = newSession();
 
         PersonalPomodoroResponse response =
@@ -58,7 +58,7 @@ class PersonalPomodoroResponseTest {
      * 2. Sessione RUNNING: calcola fase e tempi.
      */
     @Test
-    void shouldMapRunningSession() {
+    void mapsRunning() {
         PersonalPomodoroSession session = newSession();
         session.start(T0);
 
@@ -80,7 +80,7 @@ class PersonalPomodoroResponseTest {
      * 3. Sessione PAUSED: il tempo deve restare fermo.
      */
     @Test
-    void shouldFreezeTimeWhenPaused() {
+    void freezesPausedTime() {
         PersonalPomodoroSession session = newSession();
         session.start(T0);
         session.pause(T0.plusSeconds(600));
@@ -101,7 +101,7 @@ class PersonalPomodoroResponseTest {
      * 4. Sessione COMPLETED: nessun tempo residuo.
      */
     @Test
-    void shouldMapCompletedSession() {
+    void mapsCompleted() {
         PersonalPomodoroSession session = newSession();
         session.start(T0);
         session.complete(T0.plusSeconds(1800));
@@ -124,7 +124,7 @@ class PersonalPomodoroResponseTest {
      * 5. Sessione CANCELLED: nessuno studio contabilizzato.
      */
     @Test
-    void shouldMapCancelledSession() {
+    void mapsCancelled() {
         PersonalPomodoroSession session = newSession();
         session.start(T0);
         session.cancel(T0.plusSeconds(900));
@@ -147,7 +147,7 @@ class PersonalPomodoroResponseTest {
      * la sessione deve rimanere rappresentabile.
      */
     @Test
-    void shouldHandleDeletedSubject() {
+    void handlesDeletedSubject() {
         PersonalPomodoroSession session = newSession();
 
         ReflectionTestUtils.setField(
@@ -167,7 +167,7 @@ class PersonalPomodoroResponseTest {
      * 7. Verifica la conversione dello storico paginato.
      */
     @Test
-    void shouldMapPaginatedHistory() {
+    void mapsHistory() {
         var pageable = PageRequest.of(1, 2);
 
         var page = new PageImpl<>(
