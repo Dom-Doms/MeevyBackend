@@ -103,7 +103,7 @@ public class FlashcardShareServiceTest {
 
 
     //Creiamo una flashcard per i test
-    private Flashcard creaCard(Long version) {
+    private Flashcard createCard(Long version) {
 
         Flashcard card = new Flashcard(
                 owner,
@@ -120,7 +120,7 @@ public class FlashcardShareServiceTest {
 
 
     //Prepariamo una condivisione senza salvarla nel database
-    private FlashcardShare creaShare(Flashcard card) {
+    private FlashcardShare createShare(Flashcard card) {
 
         FlashcardShare share = new FlashcardShare(card, group, user);
 
@@ -136,7 +136,7 @@ public class FlashcardShareServiceTest {
 
 
     //Prepariamo i dati per condividere una flashcard
-    private void preparaCondivisione(Flashcard card) {
+    private void mockShareAccess(Flashcard card) {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
         when(userRepo.findById(USER_ID)).thenReturn(Optional.of(user));
@@ -153,7 +153,7 @@ public class FlashcardShareServiceTest {
 
 
     //Prepariamo l'accesso di un membro al gruppo
-    private void accessoGruppo() {
+    private void mockGroupAccess() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -165,7 +165,7 @@ public class FlashcardShareServiceTest {
     }
 
     //Prepariamo l'accesso al gruppo per duplicare una flashcard
-    private void accessoDuplicazione() {
+    private void mockDuplicateAccess() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -178,7 +178,7 @@ public class FlashcardShareServiceTest {
 
 
     //Prepariamo i dati per modificare una flashcard condivisa
-    private void accessoModifica(Flashcard card, FlashcardShare share) {
+    private void mockEditAccess(Flashcard card, FlashcardShare share) {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -197,7 +197,7 @@ public class FlashcardShareServiceTest {
 
 
     //Assegniamo all'utente il permesso Editor
-    private void permessoEditor() {
+    private void mockEditor() {
 
         when(owner.getId()).thenReturn(OTHER_ID);
         when(member.getId()).thenReturn(MEMBER_ID);
@@ -208,7 +208,7 @@ public class FlashcardShareServiceTest {
 
 
     //Prepariamo una sessione di modifica valida
-    private void sessioneValida() {
+    private void mockValidLease() {
 
         when(leaseRepo.findById(CARD_ID))
                 .thenReturn(Optional.of(lease));
@@ -224,14 +224,14 @@ public class FlashcardShareServiceTest {
     @Test //Condivisione corretta della flashcard
     void sharesCards() {
 
-        Flashcard card = creaCard(0L);
+        Flashcard card = createCard(0L);
 
         FlashcardShareRequest request = new FlashcardShareRequest(
                 List.of(CARD_ID, CARD_ID),
                 List.of(GROUP_ID, GROUP_ID)
         );
 
-        preparaCondivisione(card);
+        mockShareAccess(card);
 
         when(owner.getId()).thenReturn(USER_ID);
         when(user.getId()).thenReturn(USER_ID);
@@ -289,14 +289,14 @@ public class FlashcardShareServiceTest {
     @Test //Non possiamo condividere la flashcard di un altro utente
     void rejectsNonOwnerShare() {
 
-        Flashcard card = creaCard(0L);
+        Flashcard card = createCard(0L);
 
         FlashcardShareRequest request = new FlashcardShareRequest(
                 List.of(CARD_ID),
                 List.of(GROUP_ID)
         );
 
-        preparaCondivisione(card);
+        mockShareAccess(card);
 
         when(owner.getId()).thenReturn(OTHER_ID);
 
@@ -312,14 +312,14 @@ public class FlashcardShareServiceTest {
     @Test //Non condividiamo due volte la stessa flashcard
     void alreadyShared() {
 
-        Flashcard card = creaCard(0L);
+        Flashcard card = createCard(0L);
 
         FlashcardShareRequest request = new FlashcardShareRequest(
                 List.of(CARD_ID),
                 List.of(GROUP_ID)
         );
 
-        preparaCondivisione(card);
+        mockShareAccess(card);
 
         when(owner.getId()).thenReturn(USER_ID);
 
@@ -340,8 +340,8 @@ public class FlashcardShareServiceTest {
     @Test //Recuperiamo le condivisioni della nostra flashcard
     void listsShares() {
 
-        Flashcard card = creaCard(0L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(0L);
+        FlashcardShare share = createShare(card);
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -384,8 +384,8 @@ public class FlashcardShareServiceTest {
     @Test //Eliminazione corretta di una condivisione
     void removesShare() {
 
-        Flashcard card = creaCard(0L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(0L);
+        FlashcardShare share = createShare(card);
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -408,10 +408,10 @@ public class FlashcardShareServiceTest {
     @Test //Un membro senza permesso Editor può solo visualizzare
     void viewerListsCards() {
 
-        Flashcard card = creaCard(2L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(2L);
+        FlashcardShare share = createShare(card);
 
-        accessoGruppo();
+        mockGroupAccess();
 
         when(owner.getId()).thenReturn(OTHER_ID);
         when(member.getId()).thenReturn(MEMBER_ID);
@@ -435,10 +435,10 @@ public class FlashcardShareServiceTest {
     @Test //Un membro Editor può modificare la flashcard
     void editorGetsCard() {
 
-        Flashcard card = creaCard(2L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(2L);
+        FlashcardShare share = createShare(card);
 
-        accessoGruppo();
+        mockGroupAccess();
 
         when(owner.getId()).thenReturn(OTHER_ID);
         when(member.getId()).thenReturn(MEMBER_ID);
@@ -461,10 +461,10 @@ public class FlashcardShareServiceTest {
     @Test //Il proprietario può sempre modificare la sua flashcard
     void ownerGetsCard() {
 
-        Flashcard card = creaCard(1L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(1L);
+        FlashcardShare share = createShare(card);
 
-        accessoGruppo();
+        mockGroupAccess();
 
         when(owner.getId()).thenReturn(USER_ID);
 
@@ -499,8 +499,8 @@ public class FlashcardShareServiceTest {
     @Test //Modifica corretta di una flashcard da parte di un Editor
     void editorUpdatesCard() {
 
-        Flashcard card = creaCard(3L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(3L);
+        FlashcardShare share = createShare(card);
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "  Nuova domanda  ",
@@ -509,9 +509,9 @@ public class FlashcardShareServiceTest {
                 TOKEN
         );
 
-        accessoModifica(card, share);
-        permessoEditor();
-        sessioneValida();
+        mockEditAccess(card, share);
+        mockEditor();
+        mockValidLease();
 
         when(lease.getShareEditor()).thenReturn(grant);
         when(grant.getId()).thenReturn(60L);
@@ -535,8 +535,8 @@ public class FlashcardShareServiceTest {
     @Test //Un Viewer non può modificare la flashcard
     void rejectsViewerUpdate() {
 
-        Flashcard card = creaCard(3L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(3L);
+        FlashcardShare share = createShare(card);
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -545,7 +545,7 @@ public class FlashcardShareServiceTest {
                 TOKEN
         );
 
-        accessoModifica(card, share);
+        mockEditAccess(card, share);
 
         when(owner.getId()).thenReturn(OTHER_ID);
         when(member.getId()).thenReturn(MEMBER_ID);
@@ -564,8 +564,8 @@ public class FlashcardShareServiceTest {
     @Test //Non possiamo modificare senza il token
     void rejectsMissingToken() {
 
-        Flashcard card = creaCard(3L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(3L);
+        FlashcardShare share = createShare(card);
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -574,8 +574,8 @@ public class FlashcardShareServiceTest {
                 null
         );
 
-        accessoModifica(card, share);
-        permessoEditor();
+        mockEditAccess(card, share);
+        mockEditor();
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
@@ -591,8 +591,8 @@ public class FlashcardShareServiceTest {
     @Test //Non possiamo modificare una versione vecchia
     void rejectsOldVersion() {
 
-        Flashcard card = creaCard(5L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(5L);
+        FlashcardShare share = createShare(card);
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -601,8 +601,8 @@ public class FlashcardShareServiceTest {
                 TOKEN
         );
 
-        accessoModifica(card, share);
-        permessoEditor();
+        mockEditAccess(card, share);
+        mockEditor();
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
@@ -618,8 +618,8 @@ public class FlashcardShareServiceTest {
     @Test //Una sessione scaduta non permette modifiche
     void rejectsExpiredLease() {
 
-        Flashcard card = creaCard(3L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(3L);
+        FlashcardShare share = createShare(card);
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -628,8 +628,8 @@ public class FlashcardShareServiceTest {
                 TOKEN
         );
 
-        accessoModifica(card, share);
-        permessoEditor();
+        mockEditAccess(card, share);
+        mockEditor();
 
         when(leaseRepo.findById(CARD_ID)).thenReturn(Optional.of(lease));
 
@@ -649,8 +649,8 @@ public class FlashcardShareServiceTest {
     @Test //Non possiamo usare il token di un'altra sessione
     void rejectsWrongToken() {
 
-        Flashcard card = creaCard(3L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(3L);
+        FlashcardShare share = createShare(card);
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -659,9 +659,9 @@ public class FlashcardShareServiceTest {
                 "token-sbagliato"
         );
 
-        accessoModifica(card, share);
-        permessoEditor();
-        sessioneValida();
+        mockEditAccess(card, share);
+        mockEditor();
+        mockValidLease();
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
@@ -677,8 +677,8 @@ public class FlashcardShareServiceTest {
     @Test //Il proprietario può modificare con la propria sessione
     void ownerUpdatesCard() {
 
-        Flashcard card = creaCard(3L);
-        FlashcardShare share = creaShare(card);
+        Flashcard card = createCard(3L);
+        FlashcardShare share = createShare(card);
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Domanda modificata",
@@ -687,11 +687,11 @@ public class FlashcardShareServiceTest {
                 TOKEN
         );
 
-        accessoModifica(card, share);
+        mockEditAccess(card, share);
 
         when(owner.getId()).thenReturn(USER_ID);
 
-        sessioneValida();
+        mockValidLease();
 
         GroupFlashcardResponse response =
                 service.updateGroupFlashcard(GROUP_ID, CARD_ID, request);
@@ -707,13 +707,13 @@ public class FlashcardShareServiceTest {
     @Test //Copiamo una flashcard condivisa nella materia personale
     void duplicatesCard() {
 
-        Flashcard original = creaCard(2L);
-        FlashcardShare share = creaShare(original);
+        Flashcard original = createCard(2L);
+        FlashcardShare share = createShare(original);
 
         FlashcardDuplicateRequest request =
                 new FlashcardDuplicateRequest(SUBJECT_ID);
 
-        accessoDuplicazione();
+        mockDuplicateAccess();
 
         when(shareRepo.findByFlashcard_IdAndGroup_Id(CARD_ID, GROUP_ID)).thenReturn(Optional.of(share));
 
@@ -783,13 +783,13 @@ public class FlashcardShareServiceTest {
     @Test //Non possiamo copiare in una materia di un altro utente
     void rejectsMissingSubject() {
 
-        Flashcard original = creaCard(2L);
-        FlashcardShare share = creaShare(original);
+        Flashcard original = createCard(2L);
+        FlashcardShare share = createShare(original);
 
         FlashcardDuplicateRequest request =
                 new FlashcardDuplicateRequest(SUBJECT_ID);
 
-        accessoDuplicazione();
+        mockDuplicateAccess();
 
 
         when(shareRepo.findByFlashcard_IdAndGroup_Id(CARD_ID, GROUP_ID)).thenReturn(Optional.of(share));

@@ -159,7 +159,7 @@ public class InvitationConcurrencyTest {
 
         String token = invitation.token();
 
-        executeConcurrentAcceptance(
+        acceptConcurrently(
                 member1Id,
                 token,
                 member2Id,
@@ -214,7 +214,7 @@ public class InvitationConcurrencyTest {
                 invitation2.token()
         );
 
-        executeConcurrentAcceptance(
+        acceptConcurrently(
                 member1Id,
                 invitation1.token(),
                 member1Id,
@@ -346,7 +346,7 @@ public class InvitationConcurrencyTest {
 
 
     //Esegue due accettazioni concorrenti sullo stesso gruppo
-    private void executeConcurrentAcceptance(
+    private void acceptConcurrently(
             Long firstUserId,
             String firstToken,
             Long secondUserId,
@@ -381,7 +381,7 @@ public class InvitationConcurrencyTest {
                             () -> transactionTemplate.execute(status -> {
 
                                 firstPid.complete(
-                                        getCurrentPostgresPid()
+                                        postgresPid()
                                 );
 
                                 StudyGroupResponse response =
@@ -419,7 +419,7 @@ public class InvitationConcurrencyTest {
                                 );
 
                                 secondPid.complete(
-                                        getCurrentPostgresPid()
+                                        postgresPid()
                                 );
 
                                 return groupInvitationService.acceptInvitation(
@@ -534,7 +534,7 @@ public class InvitationConcurrencyTest {
 
 
     //Recupera l'id della connessione PostgreSQL corrente
-    private Integer getCurrentPostgresPid(){
+    private Integer postgresPid(){
 
         return jdbcTemplate.queryForObject(
                 "SELECT pg_backend_pid()",

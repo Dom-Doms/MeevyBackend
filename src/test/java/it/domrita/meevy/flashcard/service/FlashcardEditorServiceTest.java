@@ -79,14 +79,14 @@ public class FlashcardEditorServiceTest {
 
 
     //Prepariamo il blocco del gruppo
-    private void bloccaGruppo() {
+    private void mockGroupLock() {
 
         when(groupRepo.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.of(group));
     }
 
 
     //Prepariamo una flashcard che appartiene all'utente
-    private void preparaShare() {
+    private void mockShare() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -97,7 +97,7 @@ public class FlashcardEditorServiceTest {
 
 
     //Prepariamo il membro a cui assegnare il permesso
-    private void preparaMembro() {
+    private void mockMember() {
 
         when(memberRepo.findByGroup_IdAndUser_Id(GROUP_ID, EDITOR_ID)).thenReturn(Optional.of(member));
 
@@ -109,9 +109,9 @@ public class FlashcardEditorServiceTest {
     @Test //Assegnazione corretta del permesso Editor
     void grantsEditor() {
 
-        bloccaGruppo();
-        preparaShare();
-        preparaMembro();
+        mockGroupLock();
+        mockShare();
+        mockMember();
 
         when(share.getFlashcard()).thenReturn(card);
         when(card.getUser()).thenReturn(owner);
@@ -135,8 +135,8 @@ public class FlashcardEditorServiceTest {
     @Test //Il proprietario non deve ricevere il permesso Editor
     void rejectsOwnerGrant() {
 
-        bloccaGruppo();
-        preparaShare();
+        mockGroupLock();
+        mockShare();
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
@@ -152,8 +152,8 @@ public class FlashcardEditorServiceTest {
     @Test //Non assegniamo il permesso a un utente esterno
     void grantMissingMember() {
 
-        bloccaGruppo();
-        preparaShare();
+        mockGroupLock();
+        mockShare();
 
         when(memberRepo.findByGroup_IdAndUser_Id(GROUP_ID, EDITOR_ID)).thenReturn(Optional.empty());
 
@@ -171,9 +171,9 @@ public class FlashcardEditorServiceTest {
     @Test //Non assegniamo due volte lo stesso permesso
     void alreadyEditor() {
 
-        bloccaGruppo();
-        preparaShare();
-        preparaMembro();
+        mockGroupLock();
+        mockShare();
+        mockMember();
 
         when(editorRepo.existsByShare_IdAndMembership_Id(SHARE_ID, MEMBER_ID)).thenReturn(true);
 
@@ -193,7 +193,7 @@ public class FlashcardEditorServiceTest {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
-        bloccaGruppo();
+        mockGroupLock();
 
         when(flashcardRepo.findByIdAndUser_Id(CARD_ID, USER_ID)).thenReturn(Optional.empty());
 
@@ -209,9 +209,9 @@ public class FlashcardEditorServiceTest {
     @Test //Revoca corretta del permesso Editor
     void revokesEditor() {
 
-        bloccaGruppo();
-        preparaShare();
-        preparaMembro();
+        mockGroupLock();
+        mockShare();
+        mockMember();
 
         when(editorRepo.deleteByShare_IdAndMembership_Id(SHARE_ID, MEMBER_ID)).thenReturn(1L);
 
@@ -225,9 +225,9 @@ public class FlashcardEditorServiceTest {
     @Test //Non possiamo revocare un permesso inesistente
     void permissionNotFound() {
 
-        bloccaGruppo();
-        preparaShare();
-        preparaMembro();
+        mockGroupLock();
+        mockShare();
+        mockMember();
 
         when(editorRepo.deleteByShare_IdAndMembership_Id(SHARE_ID, MEMBER_ID)).thenReturn(0L);
 
@@ -243,8 +243,8 @@ public class FlashcardEditorServiceTest {
     @Test //Non possiamo revocare il permesso a un membro inesistente
     void revokeMissingMember() {
 
-        bloccaGruppo();
-        preparaShare();
+        mockGroupLock();
+        mockShare();
 
         when(memberRepo.findByGroup_IdAndUser_Id(GROUP_ID, EDITOR_ID)).thenReturn(Optional.empty());
 
@@ -262,7 +262,7 @@ public class FlashcardEditorServiceTest {
     @Test //Recuperiamo gli Editor della flashcard
     void listsEditors() {
 
-        preparaShare();
+        mockShare();
 
         when(share.getId()).thenReturn(SHARE_ID);
 

@@ -91,7 +91,7 @@ public class FlashcardLeaseServiceTest {
 
 
     //Prepariamo il blocco della flashcard
-    private void bloccaCard() {
+    private void mockCardLock() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -101,7 +101,7 @@ public class FlashcardLeaseServiceTest {
 
 
     //Prepariamo la flashcard del proprietario
-    private void preparaOwner() {
+    private void mockOwner() {
 
         when(card.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(USER_ID);
@@ -109,7 +109,7 @@ public class FlashcardLeaseServiceTest {
 
 
     //Prepariamo l'accesso alla flashcard condivisa
-    private void preparaGruppo() {
+    private void mockGroupAccess() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -125,7 +125,7 @@ public class FlashcardLeaseServiceTest {
 
 
     //Creiamo una sessione per i test
-    private FlashcardEditLease creaLease(Instant start, Instant end) {
+    private FlashcardEditLease createLease(Instant start, Instant end) {
 
         return new FlashcardEditLease(
                 card,
@@ -141,8 +141,8 @@ public class FlashcardLeaseServiceTest {
     @Test //Il proprietario ottiene una nuova sessione di modifica
     void ownerAcquires() {
 
-        bloccaCard();
-        preparaOwner();
+        mockCardLock();
+        mockOwner();
 
         when(card.getId()).thenReturn(CARD_ID);
 
@@ -175,7 +175,7 @@ public class FlashcardLeaseServiceTest {
     @Test //Un utente non può ottenere la sessione di una flashcard altrui
     void rejectsNonOwner() {
 
-        bloccaCard();
+        mockCardLock();
 
         when(card.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(OTHER_ID);
@@ -192,14 +192,14 @@ public class FlashcardLeaseServiceTest {
     @Test //Non creiamo una seconda sessione mentre una è attiva
     void rejectsActiveLease() {
 
-        bloccaCard();
-        preparaOwner();
+        mockCardLock();
+        mockOwner();
 
         when(card.getId()).thenReturn(CARD_ID);
 
         Instant now = Instant.now();
 
-        FlashcardEditLease active = creaLease(
+        FlashcardEditLease active = createLease(
                 now.minusSeconds(10),
                 now.plusSeconds(60)
         );
@@ -220,8 +220,8 @@ public class FlashcardLeaseServiceTest {
     @Test //Una sessione scaduta può essere sostituita
     void reusesExpiredLease() {
 
-        bloccaCard();
-        preparaOwner();
+        mockCardLock();
+        mockOwner();
 
         when(card.getId()).thenReturn(CARD_ID);
 
@@ -258,7 +258,7 @@ public class FlashcardLeaseServiceTest {
     @Test //Un Editor può ottenere la sessione della flashcard condivisa
     void editorAcquires() {
 
-        preparaGruppo();
+        mockGroupAccess();
 
         when(card.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(OTHER_ID);
@@ -292,7 +292,7 @@ public class FlashcardLeaseServiceTest {
     @Test //Un Viewer non può ottenere una sessione di modifica
     void rejectsViewer() {
 
-        preparaGruppo();
+        mockGroupAccess();
 
         when(card.getUser()).thenReturn(owner);
         when(owner.getId()).thenReturn(OTHER_ID);
@@ -317,8 +317,8 @@ public class FlashcardLeaseServiceTest {
     @Test //Il proprietario non ha bisogno del permesso Editor
     void groupOwnerAcquires() {
 
-        preparaGruppo();
-        preparaOwner();
+        mockGroupAccess();
+        mockOwner();
 
         when(member.getUser()).thenReturn(owner);
         when(card.getId()).thenReturn(CARD_ID);
@@ -342,12 +342,12 @@ public class FlashcardLeaseServiceTest {
     @Test //Rinnoviamo una sessione ancora valida
     void renewsLease() {
 
-        bloccaCard();
-        preparaOwner();
+        mockCardLock();
+        mockOwner();
 
         Instant now = Instant.now();
 
-        FlashcardEditLease lease = creaLease(
+        FlashcardEditLease lease = createLease(
                 now.minusSeconds(10),
                 now.plusSeconds(30)
         );
@@ -367,12 +367,12 @@ public class FlashcardLeaseServiceTest {
     @Test //Non rinnoviamo una sessione scaduta
     void rejectsExpiredRenewal() {
 
-        bloccaCard();
-        preparaOwner();
+        mockCardLock();
+        mockOwner();
 
         Instant now = Instant.now();
 
-        FlashcardEditLease lease = creaLease(
+        FlashcardEditLease lease = createLease(
                 now.minusSeconds(180),
                 now.minusSeconds(60)
         );
@@ -391,11 +391,11 @@ public class FlashcardLeaseServiceTest {
     @Test //Non rinnoviamo una sessione con token sbagliato
     void rejectsWrongToken() {
 
-        bloccaCard();
+        mockCardLock();
 
         Instant now = Instant.now();
 
-        FlashcardEditLease lease = creaLease(
+        FlashcardEditLease lease = createLease(
                 now.minusSeconds(10),
                 now.plusSeconds(60)
         );
@@ -414,12 +414,12 @@ public class FlashcardLeaseServiceTest {
     @Test //Il proprietario libera la sessione di modifica
     void releasesLease() {
 
-        bloccaCard();
-        preparaOwner();
+        mockCardLock();
+        mockOwner();
 
         Instant now = Instant.now();
 
-        FlashcardEditLease lease = creaLease(
+        FlashcardEditLease lease = createLease(
                 now.minusSeconds(10),
                 now.plusSeconds(60)
         );
@@ -435,11 +435,11 @@ public class FlashcardLeaseServiceTest {
     @Test //Un altro utente non può liberare la sessione
     void rejectsForeignRelease() {
 
-        bloccaCard();
+        mockCardLock();
 
         Instant now = Instant.now();
 
-        FlashcardEditLease lease = creaLease(
+        FlashcardEditLease lease = createLease(
                 now.minusSeconds(10),
                 now.plusSeconds(60)
         );
