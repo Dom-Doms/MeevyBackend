@@ -4,5 +4,7 @@ package it.domrita.meevy.report.role;
 // dalla sanzione eventualmente applicata.
 public enum ReportResolutionAction {
     NONE,
-    REMOVE_MEMBER
+    REMOVE_MEMBER,
+    BAN_USER
+
 }
