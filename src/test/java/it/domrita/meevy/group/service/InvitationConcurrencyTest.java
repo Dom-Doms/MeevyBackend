@@ -42,7 +42,6 @@ import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import it.domrita.meevy.resource.service.ResourceService;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @DataJpaTest(showSql = false)
 @AutoConfigureTestDatabase(
@@ -63,7 +62,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         "spring.jpa.hibernate.ddl-auto=validate",
         "spring.datasource.hikari.maximum-pool-size=5"
 })
-public class GroupInvitationConcurrencyIntegrationTest {
+public class InvitationConcurrencyTest {
 
     @Autowired
     private GroupInvitationService groupInvitationService;

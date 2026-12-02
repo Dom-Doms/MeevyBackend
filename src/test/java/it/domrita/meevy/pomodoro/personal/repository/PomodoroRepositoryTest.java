@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @AutoConfigureTestDatabase(
         replace = AutoConfigureTestDatabase.Replace.NONE
 )
-class PersonalPomodoroRepositoryIntegrationTest {
+class PomodoroRepositoryTest {
 
     @Autowired
     private EntityManager entityManager;

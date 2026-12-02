@@ -33,7 +33,7 @@ import static org.mockito.Mockito.*;
 
 
 @ExtendWith(MockitoExtension.class)
-public class FlashcardEditLeaseServiceTest {
+public class FlashcardLeaseServiceTest {
 
     private static final Long USER_ID = 1L;
     private static final Long OTHER_ID = 2L;

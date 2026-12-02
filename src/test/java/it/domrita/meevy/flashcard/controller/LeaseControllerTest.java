@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @ExtendWith(MockitoExtension.class)
-public class FlashcardEditLeaseControllerTest {
+public class LeaseControllerTest {
 
     @Mock
     private FlashcardEditLeaseService leaseService;

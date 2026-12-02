@@ -35,7 +35,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class PomodoroServiceTest {
+class GroupPomodoroServiceTest {
 
     private static final Long GROUP_ID = 10L;
     private static final Long EVENT_ID = 20L;

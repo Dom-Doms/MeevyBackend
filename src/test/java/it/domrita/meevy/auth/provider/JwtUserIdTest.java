@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Non verifica la firma crittografica:
  * quella è responsabilità del JwtDecoder.
  */
-class JwtCurrentUserIdProviderTest {
+class JwtUserIdTest {
 
     private final JwtCurrentUserIdProvider provider =
             new JwtCurrentUserIdProvider();

@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * La configurazione Spring Security non viene caricata.
  */
 @ExtendWith(MockitoExtension.class)
-class ControllerAndExceptionHandlerTest {
+class AuthHttpTest {
 
     @Mock
     private UserService userService;
@@ -64,7 +64,7 @@ class ControllerAndExceptionHandlerTest {
     // ========================================
 
     @Test
-    void registrazioneValidaRestituisce201() throws Exception {
+    void registerSuccess() throws Exception {
 
         when(userService.register(any(RegisterRequest.class)))
                 .thenReturn(new RegisterResponse(
@@ -92,7 +92,7 @@ class ControllerAndExceptionHandlerTest {
     }
 
     @Test
-    void registrazioneEmailDuplicataRestituisce409()
+    void registerDuplicate()
             throws Exception {
 
         when(userService.register(any(RegisterRequest.class)))
@@ -113,7 +113,7 @@ class ControllerAndExceptionHandlerTest {
     }
 
     @Test
-    void registrazioneNonValidaRestituisce400()
+    void registerInvalid()
             throws Exception {
 
         mockMvc.perform(post("/user/register")
@@ -179,7 +179,7 @@ class ControllerAndExceptionHandlerTest {
     // ========================================
 
     @Test
-    void loginValidoRestituisce200EToken() throws Exception {
+    void loginSuccess() throws Exception {
 
         when(authService.login(any()))
                 .thenReturn(new LoginResponse(
@@ -209,7 +209,7 @@ class ControllerAndExceptionHandlerTest {
     }
 
     @Test
-    void loginCredenzialiErrateRestituisce401()
+    void loginBadCredentials()
             throws Exception {
 
         when(authService.login(any()))
@@ -276,7 +276,7 @@ class ControllerAndExceptionHandlerTest {
     }
 
     @Test
-    void refreshNonValidoRestituisce401()
+    void refreshInvalid()
             throws Exception {
 
         when(authService.refresh(any()))
@@ -330,7 +330,7 @@ class ControllerAndExceptionHandlerTest {
     }
 
     @Test
-    void logoutSenzaTokenRestituisce400() throws Exception {
+    void logoutMissingToken() throws Exception {
 
         mockMvc.perform(post("/auth/logout")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -45,7 +45,7 @@ import static org.mockito.Mockito.*;
 )
 @Import(PersonalPomodoroService.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
-class PersonalPomodoroTransactionIntegrationTest {
+class PomodoroTransactionTest {
 
     @Autowired
     private PersonalPomodoroService service;

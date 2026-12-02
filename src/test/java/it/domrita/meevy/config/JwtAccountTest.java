@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class JwtConfigAccountStatusTest {
+class JwtAccountTest {
 
     private static final String ISSUER = "meevy-test";
 
