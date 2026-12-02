@@ -18,7 +18,8 @@ import it.domrita.meevy.resource.repository.FileResourceRepository;
 import it.domrita.meevy.user.role.PlatformRole;
 import it.domrita.meevy.user.model.User;
 import it.domrita.meevy.user.repository.UserRepository;
-
+import it.domrita.meevy.admin.service.AdminService;
+import it.domrita.meevy.user.role.AccountStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,6 +50,7 @@ class ReportServiceTest {
     @Mock private FileResourceRepository resourceRepository;
     @Mock private CurrentUserIdProvider currentUserIdProvider;
     @Mock private StudyGroupService studyGroupService;
+    @Mock private AdminService adminService;
 
     @InjectMocks
     private ReportService service;
@@ -417,4 +419,128 @@ class ReportServiceTest {
 
         verifyNoInteractions(studyGroupService);
     }
+
+
+    @Test
+    void bansUser() {
+        Report report = newReport(ReportRoute.ADMIN);
+        report.takeInCharge(admin);
+
+        current(admin);
+        locked(report);
+
+        ReportResponse result = service.resolve(
+                90L,
+                new ResolveReportRequest(
+                        ReportResolutionAction.BAN_USER,
+                        "Violazioni gravi"
+                )
+        );
+
+        assertEquals(ReportStatus.RESOLVED, result.status());
+
+        verify(adminService).updateUserStatus(
+                2L,
+                AccountStatus.BANNED
+        );
+
+        ArgumentCaptor<ReportHistory> captor =
+                ArgumentCaptor.forClass(ReportHistory.class);
+
+        verify(historyRepository, times(2))
+                .save(captor.capture());
+
+        assertEquals(
+                ReportHistoryAction.USER_BANNED,
+                captor.getAllValues().get(0).getAction()
+        );
+
+        assertEquals(
+                ReportHistoryAction.RESOLVED,
+                captor.getAllValues().get(1).getAction()
+        );
+    }
+
+    @Test
+    void blocksGroupBan() {
+        Report report = newReport(ReportRoute.GROUP);
+        report.takeInCharge(moderator);
+
+        canModerate();
+        locked(report);
+
+        assertStatus(
+                HttpStatus.BAD_REQUEST,
+                () -> service.resolve(
+                        90L,
+                        new ResolveReportRequest(
+                                ReportResolutionAction.BAN_USER,
+                                "Ban non autorizzato"
+                        )
+                )
+        );
+
+        assertEquals(ReportStatus.IN_PROGRESS, report.getStatus());
+        verifyNoInteractions(adminService);
+    }
+
+    @Test
+    void blocksGeneralBan() {
+        Report report = new Report(
+                reporter,
+                null,
+                ReportTargetType.OTHER,
+                null,
+                null,
+                "Problema generale",
+                "Segnalazione generale",
+                ReportRoute.ADMIN,
+                ReportPriority.NORMAL
+        );
+
+        ReflectionTestUtils.setField(report, "id", 90L);
+        report.takeInCharge(admin);
+
+        current(admin);
+        locked(report);
+
+        assertStatus(
+                HttpStatus.BAD_REQUEST,
+                () -> service.resolve(
+                        90L,
+                        new ResolveReportRequest(
+                                ReportResolutionAction.BAN_USER,
+                                "Ban non consentito"
+                        )
+                )
+        );
+
+        verifyNoInteractions(adminService);
+    }
+
+    @Test
+    void blocksBannedUser() {
+        target.ban();
+
+        Report report = newReport(ReportRoute.ADMIN);
+        report.takeInCharge(admin);
+
+        current(admin);
+        locked(report);
+
+        assertStatus(
+                HttpStatus.CONFLICT,
+                () -> service.resolve(
+                        90L,
+                        new ResolveReportRequest(
+                                ReportResolutionAction.BAN_USER,
+                                "Ban ripetuto"
+                        )
+                )
+        );
+
+        assertEquals(ReportStatus.IN_PROGRESS, report.getStatus());
+        verifyNoInteractions(adminService);
+    }
+
 }
