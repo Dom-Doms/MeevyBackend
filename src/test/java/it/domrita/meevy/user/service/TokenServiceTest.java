@@ -28,7 +28,7 @@ class TokenServiceTest {
     }
 
     @Test
-    void accessTokenContieneIdUtenteEScadenza() {
+    void accessTokenClaims() {
 
         User user = mock(User.class);
         when(user.getId()).thenReturn(42L);
@@ -63,7 +63,7 @@ class TokenServiceTest {
     }
 
     @Test
-    void refreshTokenSonoCasualiEFormatoValido() {
+    void randomRefreshTokens() {
 
         String first = tokenService.generateRefreshToken();
         String second = tokenService.generateRefreshToken();
@@ -77,7 +77,7 @@ class TokenServiceTest {
     }
 
     @Test
-    void hashRefreshTokenUsaSha256() {
+    void hashesToken() {
 
         String hash = tokenService.hashRefreshToken("abc");
 
@@ -90,7 +90,7 @@ class TokenServiceTest {
     }
 
     @Test
-    void refreshTokenScadeDopoTrentaGiorni() {
+    void refreshExpiry() {
 
         Instant earliest = Instant.now().plus(Duration.ofDays(30));
 

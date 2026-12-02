@@ -59,7 +59,7 @@ class UserProfileTest {
      * identificato dal provider di autenticazione.
      */
     @Test
-    void getCurrentProfileRestituisceUtenteAutenticato() {
+    void returnsProfile() {
 
         User user = mock(User.class);
 
@@ -94,7 +94,7 @@ class UserProfileTest {
      * deve produrre un errore 404.
      */
     @Test
-    void getCurrentProfileUtenteInesistente() {
+    void rejectsUnknownUser() {
 
         when(currentUserIdProvider.getCurrentUserId())
                 .thenReturn(99L);
@@ -118,7 +118,7 @@ class UserProfileTest {
      * e il JSON previsto dal frontend.
      */
     @Test
-    void getUserMeRestituisce200() throws Exception {
+    void profileOk() throws Exception {
 
         User user = mock(User.class);
 
@@ -152,7 +152,7 @@ class UserProfileTest {
      * dell'utente autenticato non esiste.
      */
     @Test
-    void getUserMeUtenteInesistenteRestituisce404()
+    void profileNotFound()
             throws Exception {
 
         when(currentUserIdProvider.getCurrentUserId())

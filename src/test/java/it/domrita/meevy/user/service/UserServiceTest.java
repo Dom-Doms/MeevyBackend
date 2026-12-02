@@ -45,7 +45,7 @@ class UserServiceTest {
      * - restituisca i dati previsti.
      */
     @Test
-    void registrazioneValidaCreaUtente() {
+    void createsUser() {
 
         RegisterRequest request = new RegisterRequest(
                 "  DOM@EXAMPLE.COM  ",
@@ -102,7 +102,7 @@ class UserServiceTest {
      * impedisca la creazione di un nuovo account.
      */
     @Test
-    void registrazioneEmailDuplicataVieneRifiutata() {
+    void rejectsDuplicateEmail() {
 
         RegisterRequest request = new RegisterRequest(
                 "  DOM@EXAMPLE.COM  ",

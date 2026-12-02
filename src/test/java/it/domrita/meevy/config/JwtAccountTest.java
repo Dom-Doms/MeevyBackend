@@ -86,7 +86,7 @@ class JwtAccountTest {
     }
 
     @Test
-    void accountAttivoConJwtValidoVieneAccettato() {
+    void acceptsActive() {
         givenAccountStatus(AccountStatus.ACTIVE);
 
         Jwt decoded = decoder.decode(validToken("42"));
@@ -96,35 +96,35 @@ class JwtAccountTest {
     }
 
     @Test
-    void accountBannatoConJwtAncoraValidoVieneRifiutato() {
+    void rejectsBanned() {
         givenAccountStatus(AccountStatus.BANNED);
 
         assertThrows(JwtException.class, () -> decoder.decode(validToken("42")));
     }
 
     @Test
-    void accountSospesoVieneRifiutato() {
+    void rejectsSuspended() {
         givenAccountStatus(AccountStatus.SUSPENDED);
 
         assertThrows(JwtException.class, () -> decoder.decode(validToken("42")));
     }
 
     @Test
-    void accountCancellatoVieneRifiutato() {
+    void rejectsDeleted() {
         when(userRepository.findById(42L)).thenReturn(Optional.empty());
 
         assertThrows(JwtException.class, () -> decoder.decode(validToken("42")));
     }
 
     @Test
-    void subjectNonNumericoVieneRifiutato() {
+    void rejectsInvalidSubject() {
         assertThrows(JwtException.class, () -> decoder.decode(validToken("abc")));
 
         verifyNoInteractions(userRepository);
     }
 
     @Test
-    void issuerErratoRestaRifiutatoAncheSeUtenteAttivo() {
+    void rejectsWrongIssuer() {
         // Lenient: il decoder può interrompere la catena alla prima invalidità.
         User user = mock(User.class);
         lenient().when(user.getAccountStatus()).thenReturn(AccountStatus.ACTIVE);
@@ -139,7 +139,7 @@ class JwtAccountTest {
     }
 
     @Test
-    void tokenScadutoRestaRifiutatoAncheSeUtenteAttivo() {
+    void rejectsExpiredToken() {
         User user = mock(User.class);
         lenient().when(user.getAccountStatus()).thenReturn(AccountStatus.ACTIVE);
         lenient().when(userRepository.findById(42L)).thenReturn(Optional.of(user));
@@ -153,7 +153,7 @@ class JwtAccountTest {
     }
 
     @Test
-    void chiaveJwtTroppoCortaVieneRifiutata() {
+    void rejectsShortKey() {
         String weakKey = Base64.getEncoder()
                 .encodeToString(new byte[16]);
 

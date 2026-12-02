@@ -77,7 +77,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void statisticheContanoSoloGliUtentiESeparanoGliStati() {
+    void countsUserStatuses() {
         givenActiveAdmin();
         when(userRepository.countByPlatformRole(PlatformRole.USER)).thenReturn(20L);
         when(userRepository.countByPlatformRoleAndAccountStatus(
@@ -96,7 +96,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void ricercaNormalizzaIlTestoEImpostaLaPaginazione() {
+    void normalizesSearch() {
         givenActiveAdmin();
         User rita = user(42L, PlatformRole.USER, AccountStatus.ACTIVE);
         Page<User> page = new PageImpl<>(
@@ -132,7 +132,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void ricercaVuotaRestituiscePaginaVuota() {
+    void emptySearch() {
         givenActiveAdmin();
         when(userRepository.searchUsers(
                 eq(PlatformRole.USER), eq(""), any(Pageable.class)
@@ -146,7 +146,7 @@ class AdminServiceTest {
 
     @ParameterizedTest
     @CsvSource({"-1,10", "0,0", "0,51"})
-    void ricercaRifiutaPaginazioneNonValida(int page, int size) {
+    void rejectsPaginationInvalid(int page, int size) {
         givenActiveAdmin();
 
         ResponseStatusException error = assertThrows(
@@ -159,7 +159,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void utenteNormaleNonPuoAccedereAlleStatistiche() {
+    void rejectsNonAdmin() {
         givenCurrentUser(user(1L, PlatformRole.USER, AccountStatus.ACTIVE));
 
         ResponseStatusException error = assertThrows(
@@ -171,7 +171,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void amministratoreNonAttivoNonPuoCercareUtenti() {
+    void rejectsInactiveAdmin() {
         givenCurrentUser(user(1L, PlatformRole.ADMIN, AccountStatus.BANNED));
 
         ResponseStatusException error = assertThrows(
@@ -184,7 +184,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void amministratoreNonPresenteNonPuoAccedere() {
+    void rejectsMissingAdmin() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(1L);
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
@@ -196,7 +196,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void banCambiaLoStatoERevocaTuttiIRefreshToken() {
+    void banRevokesTokens() {
         givenActiveAdmin();
         User target = user(42L, PlatformRole.USER, AccountStatus.ACTIVE);
         when(userRepository.findById(42L)).thenReturn(Optional.of(target));
@@ -225,7 +225,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void unbanRiattivaSenzaCreareSessioni() {
+    void unbanRestoresAccount() {
         givenActiveAdmin();
         User target = user(42L, PlatformRole.USER, AccountStatus.BANNED);
         when(userRepository.findById(42L)).thenReturn(Optional.of(target));
@@ -240,7 +240,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void banDiUnAmministratoreEProibito() {
+    void cannotBanAdmin() {
         givenActiveAdmin();
         User otherAdmin = user(42L, PlatformRole.ADMIN, AccountStatus.ACTIVE);
         when(userRepository.findById(42L)).thenReturn(Optional.of(otherAdmin));
@@ -256,7 +256,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void amministratoreNonPuoBannareSeStesso() {
+    void cannotBanSelf() {
         User currentAdmin = user(1L, PlatformRole.ADMIN, AccountStatus.ACTIVE);
         givenCurrentUser(currentAdmin);
 
@@ -270,7 +270,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void accountSospesoNonPuoEssereModificato() {
+    void rejectsSuspendedAccount() {
         givenActiveAdmin();
         User target = user(42L, PlatformRole.USER, AccountStatus.SUSPENDED);
         when(userRepository.findById(42L)).thenReturn(Optional.of(target));
@@ -286,7 +286,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void idUtenteInesistenteRestituisce404() {
+    void rejectsUnknownUser() {
         givenActiveAdmin();
         when(userRepository.findById(42L)).thenReturn(Optional.empty());
 
@@ -299,7 +299,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void statoNonConsentitoONulloRestituisce400() {
+    void rejectsInvalidStatus() {
         givenActiveAdmin();
 
         ResponseStatusException suspended = assertThrows(

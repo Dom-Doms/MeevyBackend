@@ -40,7 +40,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void ricercaRestituisceJsonEPaginazione() throws Exception {
+    void searchUsers() throws Exception {
         AdminUserResponse user = new AdminUserResponse(
                 42L, "rita@example.com", "Rita", "Rossi",
                 AccountStatus.ACTIVE, Instant.parse("2026-11-01T10:00:00Z")
@@ -67,7 +67,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void ricercaUsaValoriPredefiniti() throws Exception {
+    void searchDefaults() throws Exception {
         when(adminService.searchUsers("", 0, 10)).thenReturn(
                 new AdminUsersPageResponse(List.of(), 0L, 0, 0, 10)
         );
@@ -80,7 +80,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void dashboardRestituisceStatistiche() throws Exception {
+    void getStatsDashboard() throws Exception {
         when(adminService.getStats()).thenReturn(
                 new AdminStatsResponse(20L, 15L, 3L, 2L)
         );
@@ -96,7 +96,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void patchBanInvocaServiceERestituisceStato() throws Exception {
+    void unbanUser() throws Exception {
         when(adminService.updateUserStatus(42L, AccountStatus.BANNED)).thenReturn(
                 new AdminUserResponse(
                         42L, "rita@example.com", "Rita", "Rossi",
@@ -133,7 +133,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void patchStatoNonConsentitoPropaga400() throws Exception {
+    void rejectsForbiddenStatus() throws Exception {
         when(adminService.updateUserStatus(42L, AccountStatus.SUSPENDED))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.BAD_REQUEST, "Stato non consentito."
@@ -146,7 +146,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void patchStatoSconosciutoRestituisce400() throws Exception {
+    void rejectsUnknownStatus() throws Exception {
         mockMvc.perform(patch("/admin/users/42/status")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"UNKNOWN\"}"))
