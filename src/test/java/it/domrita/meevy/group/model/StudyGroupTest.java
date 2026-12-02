@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class StudyGroupTest {
 
     @Test //Creazione corretta del gruppo
-    void createStudyGroup_Test(){
+    void createsGroup(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -26,7 +26,7 @@ public class StudyGroupTest {
 
 
     @Test //Creazione di un gruppo senza descrizione
-    void createStudyGroup_WithoutDescription(){
+    void allowsNoDescription(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -39,7 +39,7 @@ public class StudyGroupTest {
 
 
     @Test //Modifica dei dati del gruppo
-    void updateDetails_Test(){
+    void updatesDetails(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -57,7 +57,7 @@ public class StudyGroupTest {
 
 
     @Test //Rimozione della descrizione
-    void updateDetails_RemoveDescription(){
+    void removesDescription(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -72,7 +72,7 @@ public class StudyGroupTest {
 
 
     @Test //Impostazione della data di creazione
-    void onCreate_Test(){
+    void setsCreatedAt(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -94,7 +94,7 @@ public class StudyGroupTest {
 
 
     @Test //La modifica non cambia la data di creazione
-    void updateDetails_CreatedAtUnchanged(){
+    void preservesCreatedAt(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",

@@ -70,7 +70,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Creazione corretta dell'invito da parte dell'OWNER
-    void createInvitation_OwnerSuccess(){
+    void ownerCreatesInvite(){
 
         StudyGroup group = createGroup();
 
@@ -153,7 +153,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Creazione dell'invito da parte di un MODERATOR
-    void createInvitation_ModeratorSuccess(){
+    void moderatorCreatesInvite(){
 
         StudyGroup group = createGroup();
 
@@ -184,7 +184,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Un MEMBER non può creare inviti
-    void createInvitation_MemberAccessDenied(){
+    void rejectsMemberCreate(){
 
         StudyGroup group = createGroup();
 
@@ -208,7 +208,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Creazione dell'invito per un gruppo inesistente
-    void createInvitation_GroupNotFound(){
+    void rejectsMissingGroup(){
 
         when(currentUserIdProvider.getCurrentUserId())
                 .thenReturn(ownerId);
@@ -229,7 +229,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Utente esterno che prova a creare un invito
-    void createInvitation_ExternalUser(){
+    void rejectsOutsiderCreate(){
 
         StudyGroup group = createGroup();
 
@@ -253,7 +253,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Accettazione corretta dell'invito
-    void acceptInvitation_Test(){
+    void acceptsInvite(){
 
         StudyGroup group = createGroup();
 
@@ -334,7 +334,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Token inesistente
-    void acceptInvitation_InvalidToken(){
+    void rejectsInvalidToken(){
 
         GroupInvitationAcceptRequest request =
                 new GroupInvitationAcceptRequest(token);
@@ -362,7 +362,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Il gruppo viene eliminato prima dell'acquisizione del lock
-    void acceptInvitation_GroupNotFound(){
+    void acceptMissingGroup(){
 
         GroupInvitationAcceptRequest request =
                 new GroupInvitationAcceptRequest(token);
@@ -392,7 +392,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Invito non più presente dopo il lock
-    void acceptInvitation_InvitationNotFound(){
+    void rejectsMissingInvite(){
 
         StudyGroup group = createGroup();
 
@@ -424,7 +424,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Invito già utilizzato
-    void acceptInvitation_AlreadyUsed(){
+    void rejectsUsedInvite(){
 
         StudyGroup group = createGroup();
 
@@ -457,7 +457,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Invito scaduto
-    void acceptInvitation_ExpiredInvitation(){
+    void rejectsExpiredInvite(){
 
         StudyGroup group = createGroup();
 
@@ -494,7 +494,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Utente già appartenente al gruppo
-    void acceptInvitation_AlreadyMember(){
+    void rejectsExistingMember(){
 
         StudyGroup group = createGroup();
 
@@ -525,7 +525,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Utente autenticato non presente nel database
-    void acceptInvitation_UserNotFound(){
+    void rejectsMissingUser(){
 
         StudyGroup group = createGroup();
 
@@ -556,7 +556,7 @@ public class GroupInvitationServiceTest {
 
 
     @Test //Errore durante il salvataggio dell'appartenenza
-    void acceptInvitation_SaveMembershipError(){
+    void handlesSaveError(){
 
         StudyGroup group = createGroup();
 

@@ -76,7 +76,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Condivisione corretta della flashcard
-    void share_TestSuccess() throws Exception {
+    void sharesCards() throws Exception {
 
         FlashcardShareRequest request = new FlashcardShareRequest(
                 List.of(CARD_ID),
@@ -104,7 +104,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Non possiamo condividere senza indicare le flashcard
-    void share_TestEmptyCards() throws Exception {
+    void rejectsEmptyCards() throws Exception {
 
         String request = """
                 {
@@ -126,7 +126,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Non possiamo condividere senza indicare i gruppi
-    void share_TestEmptyGroups() throws Exception {
+    void rejectsEmptyGroups() throws Exception {
 
         String request = """
                 {
@@ -148,7 +148,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Non possiamo condividere con id non validi
-    void share_TestInvalidIds() throws Exception {
+    void rejectsInvalidIds() throws Exception {
 
         String request = """
                 {
@@ -169,7 +169,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Non accettiamo una richiesta con JSON non valido
-    void share_TestInvalidJson() throws Exception {
+    void rejectsBadJson() throws Exception {
 
         mockMvc.perform(post("/flashcards/shares")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -183,7 +183,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Non possiamo condividere due volte con lo stesso gruppo
-    void share_TestAlreadyShared() throws Exception {
+    void alreadyShared() throws Exception {
 
         FlashcardShareRequest request = new FlashcardShareRequest(
                 List.of(CARD_ID),
@@ -207,7 +207,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Un utente esterno non può condividere nel gruppo
-    void share_TestNotMember() throws Exception {
+    void rejectsOutsider() throws Exception {
 
         FlashcardShareRequest request = new FlashcardShareRequest(
                 List.of(CARD_ID),
@@ -231,7 +231,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Recuperiamo le condivisioni di una flashcard
-    void getShares_TestSuccess() throws Exception {
+    void listsShares() throws Exception {
 
         when(shareService.getShares(CARD_ID))
                 .thenReturn(List.of(response()));
@@ -250,7 +250,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Una flashcard può non avere condivisioni
-    void getShares_TestEmptyList() throws Exception {
+    void emptyShares() throws Exception {
 
         when(shareService.getShares(CARD_ID))
                 .thenReturn(List.of());
@@ -265,7 +265,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Non recuperiamo le condivisioni di una flashcard inesistente
-    void getShares_TestNotFound() throws Exception {
+    void sharesNotFound() throws Exception {
 
         when(shareService.getShares(CARD_ID))
                 .thenThrow(new FlashcardNotFoundException(CARD_ID));
@@ -280,7 +280,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Eliminazione corretta della condivisione
-    void removeShare_TestSuccess() throws Exception {
+    void removesShare() throws Exception {
 
         mockMvc.perform(delete(
                         "/flashcards/{cardId}/shares/{groupId}",
@@ -296,7 +296,7 @@ public class FlashcardShareControllerTest {
 
 
     @Test //Non eliminiamo una condivisione da un gruppo inesistente
-    void removeShare_TestGroupNotFound() throws Exception {
+    void removeMissingGroup() throws Exception {
 
         doThrow(new GroupNotFoundException(GROUP_ID))
                 .when(shareService)

@@ -80,7 +80,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Creazione corretta della flashcard
-    void createFlashcard_Test() throws Exception {
+    void createsCard() throws Exception {
 
         FlashcardRequest request = new FlashcardRequest(
                 SUBJECT_ID,
@@ -107,7 +107,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Creazione senza materia
-    void createFlashcard_SubjectNull() throws Exception {
+    void rejectsNullSubject() throws Exception {
 
         String request = """
                 {
@@ -128,7 +128,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Creazione con id della materia non valido
-    void createFlashcard_InvalidSubjectId() throws Exception {
+    void rejectsInvalidSubject() throws Exception {
 
         String request = """
                 {
@@ -150,7 +150,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Creazione con domanda vuota
-    void createFlashcard_EmptyQuestion() throws Exception {
+    void rejectsEmptyQuestion() throws Exception {
 
         String request = """
                 {
@@ -172,7 +172,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Creazione con risposta vuota
-    void createFlashcard_EmptyAnswer() throws Exception {
+    void rejectsEmptyAnswer() throws Exception {
 
         String request = """
                 {
@@ -194,7 +194,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Creazione con JSON non valido
-    void createFlashcard_InvalidJson() throws Exception {
+    void rejectsBadJson() throws Exception {
 
         mockMvc.perform(post("/flashcards")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -207,7 +207,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Creazione con materia inesistente
-    void createFlashcard_SubjectNotFound() throws Exception {
+    void rejectsMissingSubject() throws Exception {
 
         FlashcardRequest request = new FlashcardRequest(
                 SUBJECT_ID,
@@ -229,7 +229,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Recupero flashcard personali
-    void getAllFlashcards_Test() throws Exception {
+    void listsCards() throws Exception {
 
         when(flashcardService.getAllFlashcards())
                 .thenReturn(List.of(response(10L), response(11L)));
@@ -248,7 +248,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Nessuna flashcard personale
-    void getAllFlashcards_EmptyList() throws Exception {
+    void emptyList() throws Exception {
 
         when(flashcardService.getAllFlashcards())
                 .thenReturn(List.of());
@@ -262,7 +262,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Recupero flashcard per materia
-    void getFlashcardsBySubjectId_Test() throws Exception {
+    void listsBySubject() throws Exception {
 
         when(flashcardService.getFlashcardsBySubjectId(SUBJECT_ID))
                 .thenReturn(List.of(response(FLASHCARD_ID)));
@@ -280,7 +280,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Materia senza flashcard
-    void getFlashcardsBySubjectId_EmptyList() throws Exception {
+    void emptySubject() throws Exception {
 
         when(flashcardService.getFlashcardsBySubjectId(SUBJECT_ID))
                 .thenReturn(List.of());
@@ -294,7 +294,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Recupero flashcard di una materia inesistente
-    void getFlashcardsBySubjectId_SubjectNotFound() throws Exception {
+    void subjectNotFound() throws Exception {
 
         when(flashcardService.getFlashcardsBySubjectId(SUBJECT_ID))
                 .thenThrow(new SubjectNotFoundException(SUBJECT_ID));
@@ -308,7 +308,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Recupero flashcard tramite id
-    void getFlashcardById_Test() throws Exception {
+    void getsCard() throws Exception {
 
         when(flashcardService.getFlashcardById(FLASHCARD_ID))
                 .thenReturn(response(FLASHCARD_ID));
@@ -327,7 +327,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Recupero flashcard inesistente
-    void getFlashcardById_FlashcardNotFound() throws Exception {
+    void cardNotFound() throws Exception {
 
         when(flashcardService.getFlashcardById(FLASHCARD_ID))
                 .thenThrow(new FlashcardNotFoundException(FLASHCARD_ID));
@@ -341,7 +341,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Modifica corretta della flashcard
-    void updateFlashcard_Test() throws Exception {
+    void updatesCard() throws Exception {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "cos'è il polimorfismo?",
@@ -382,7 +382,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Modifica con domanda e risposta non valide
-    void updateFlashcard_InvalidRequest() throws Exception {
+    void rejectsInvalidUpdate() throws Exception {
 
         String request = """
                 {
@@ -404,7 +404,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Modifica di una flashcard inesistente
-    void updateFlashcard_FlashcardNotFound() throws Exception {
+    void updateMissingCard() throws Exception {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "cos'è il polimorfismo?",
@@ -427,7 +427,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Eliminazione corretta della flashcard
-    void deleteFlashcard_Test() throws Exception {
+    void deletesCard() throws Exception {
 
         mockMvc.perform(delete("/flashcards/{id}", FLASHCARD_ID))
 
@@ -438,7 +438,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Eliminazione di una flashcard inesistente
-    void deleteFlashcard_FlashcardNotFound() throws Exception {
+    void deleteMissingCard() throws Exception {
 
         doThrow(new FlashcardNotFoundException(FLASHCARD_ID))
                 .when(flashcardService).deleteFlashcard(FLASHCARD_ID);
@@ -452,7 +452,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Duplicazione corretta della flashcard
-    void duplicateFlashcard_Test() throws Exception {
+    void duplicatesCard() throws Exception {
 
         when(flashcardService.duplicateFlashcard(FLASHCARD_ID))
                 .thenReturn(response(11L));
@@ -471,7 +471,7 @@ public class FlashcardControllerTest {
     }
 
     @Test //Duplicazione di una flashcard inesistente
-    void duplicateFlashcard_FlashcardNotFound() throws Exception {
+    void duplicateMissingCard() throws Exception {
 
         when(flashcardService.duplicateFlashcard(FLASHCARD_ID))
                 .thenThrow(new FlashcardNotFoundException(FLASHCARD_ID));

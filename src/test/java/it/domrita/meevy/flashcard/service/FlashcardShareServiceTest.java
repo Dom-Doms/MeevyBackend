@@ -222,7 +222,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Condivisione corretta della flashcard
-    void share_TestSuccess() {
+    void sharesCards() {
 
         Flashcard card = creaCard(0L);
 
@@ -264,7 +264,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Un utente esterno non può condividere nel gruppo
-    void share_TestNotMember() {
+    void rejectsOutsiderShare() {
 
         FlashcardShareRequest request = new FlashcardShareRequest(
                 List.of(CARD_ID),
@@ -287,7 +287,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Non possiamo condividere la flashcard di un altro utente
-    void share_TestNotOwner() {
+    void rejectsNonOwnerShare() {
 
         Flashcard card = creaCard(0L);
 
@@ -310,7 +310,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Non condividiamo due volte la stessa flashcard
-    void share_TestAlreadyShared() {
+    void alreadyShared() {
 
         Flashcard card = creaCard(0L);
 
@@ -338,7 +338,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Recuperiamo le condivisioni della nostra flashcard
-    void getShares_TestSuccess() {
+    void listsShares() {
 
         Flashcard card = creaCard(0L);
         FlashcardShare share = creaShare(card);
@@ -365,7 +365,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Non recuperiamo le condivisioni di una flashcard non nostra
-    void getShares_TestNotOwner() {
+    void rejectsNonOwnerList() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -382,7 +382,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Eliminazione corretta di una condivisione
-    void removeShare_TestSuccess() {
+    void removesShare() {
 
         Flashcard card = creaCard(0L);
         FlashcardShare share = creaShare(card);
@@ -406,7 +406,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Un membro senza permesso Editor può solo visualizzare
-    void getGroupFlashcards_TestViewer() {
+    void viewerListsCards() {
 
         Flashcard card = creaCard(2L);
         FlashcardShare share = creaShare(card);
@@ -433,7 +433,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Un membro Editor può modificare la flashcard
-    void getGroupFlashcard_TestEditor() {
+    void editorGetsCard() {
 
         Flashcard card = creaCard(2L);
         FlashcardShare share = creaShare(card);
@@ -459,7 +459,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Il proprietario può sempre modificare la sua flashcard
-    void getGroupFlashcard_TestOwner() {
+    void ownerGetsCard() {
 
         Flashcard card = creaCard(1L);
         FlashcardShare share = creaShare(card);
@@ -481,7 +481,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Un utente esterno non può vedere le flashcard del gruppo
-    void getGroupFlashcards_TestNotMember() {
+    void rejectsOutsiderList() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -497,7 +497,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Modifica corretta di una flashcard da parte di un Editor
-    void updateGroupFlashcard_TestEditorSuccess() {
+    void editorUpdatesCard() {
 
         Flashcard card = creaCard(3L);
         FlashcardShare share = creaShare(card);
@@ -533,7 +533,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Un Viewer non può modificare la flashcard
-    void updateGroupFlashcard_TestViewerDenied() {
+    void rejectsViewerUpdate() {
 
         Flashcard card = creaCard(3L);
         FlashcardShare share = creaShare(card);
@@ -562,7 +562,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Non possiamo modificare senza il token
-    void updateGroupFlashcard_TestMissingToken() {
+    void rejectsMissingToken() {
 
         Flashcard card = creaCard(3L);
         FlashcardShare share = creaShare(card);
@@ -589,7 +589,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Non possiamo modificare una versione vecchia
-    void updateGroupFlashcard_TestOldVersion() {
+    void rejectsOldVersion() {
 
         Flashcard card = creaCard(5L);
         FlashcardShare share = creaShare(card);
@@ -616,7 +616,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Una sessione scaduta non permette modifiche
-    void updateGroupFlashcard_TestExpiredLease() {
+    void rejectsExpiredLease() {
 
         Flashcard card = creaCard(3L);
         FlashcardShare share = creaShare(card);
@@ -647,7 +647,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Non possiamo usare il token di un'altra sessione
-    void updateGroupFlashcard_TestWrongToken() {
+    void rejectsWrongToken() {
 
         Flashcard card = creaCard(3L);
         FlashcardShare share = creaShare(card);
@@ -675,7 +675,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Il proprietario può modificare con la propria sessione
-    void updateGroupFlashcard_TestOwnerSuccess() {
+    void ownerUpdatesCard() {
 
         Flashcard card = creaCard(3L);
         FlashcardShare share = creaShare(card);
@@ -705,7 +705,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Copiamo una flashcard condivisa nella materia personale
-    void duplicate_TestSuccess() {
+    void duplicatesCard() {
 
         Flashcard original = creaCard(2L);
         FlashcardShare share = creaShare(original);
@@ -762,7 +762,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Un utente esterno non può duplicare dal gruppo
-    void duplicate_TestNotMember() {
+    void rejectsOutsiderDuplicate() {
 
         FlashcardDuplicateRequest request =
                 new FlashcardDuplicateRequest(SUBJECT_ID);
@@ -781,7 +781,7 @@ public class FlashcardShareServiceTest {
 
 
     @Test //Non possiamo copiare in una materia di un altro utente
-    void duplicate_TestSubjectNotFound() {
+    void rejectsMissingSubject() {
 
         Flashcard original = creaCard(2L);
         FlashcardShare share = creaShare(original);

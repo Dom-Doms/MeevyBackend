@@ -107,7 +107,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Assegnazione corretta del permesso Editor
-    void grantEditor_TestSuccess() {
+    void grantsEditor() {
 
         bloccaGruppo();
         preparaShare();
@@ -133,7 +133,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Il proprietario non deve ricevere il permesso Editor
-    void grantEditor_TestOwner() {
+    void rejectsOwnerGrant() {
 
         bloccaGruppo();
         preparaShare();
@@ -150,7 +150,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Non assegniamo il permesso a un utente esterno
-    void grantEditor_TestMemberNotFound() {
+    void grantMissingMember() {
 
         bloccaGruppo();
         preparaShare();
@@ -169,7 +169,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Non assegniamo due volte lo stesso permesso
-    void grantEditor_TestAlreadyEditor() {
+    void alreadyEditor() {
 
         bloccaGruppo();
         preparaShare();
@@ -189,7 +189,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Non possiamo assegnare Editor su flashcard non nostre
-    void grantEditor_TestNotOwner() {
+    void rejectsNonOwner() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -207,7 +207,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Revoca corretta del permesso Editor
-    void revokeEditor_TestSuccess() {
+    void revokesEditor() {
 
         bloccaGruppo();
         preparaShare();
@@ -223,7 +223,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Non possiamo revocare un permesso inesistente
-    void revokeEditor_TestPermissionNotFound() {
+    void permissionNotFound() {
 
         bloccaGruppo();
         preparaShare();
@@ -241,7 +241,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Non possiamo revocare il permesso a un membro inesistente
-    void revokeEditor_TestMemberNotFound() {
+    void revokeMissingMember() {
 
         bloccaGruppo();
         preparaShare();
@@ -260,7 +260,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Recuperiamo gli Editor della flashcard
-    void getEditors_TestSuccess() {
+    void listsEditors() {
 
         preparaShare();
 
@@ -294,7 +294,7 @@ public class FlashcardEditorServiceTest {
 
 
     @Test //Non recuperiamo Editor da una condivisione inesistente
-    void getEditors_TestShareNotFound() {
+    void shareNotFound() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 

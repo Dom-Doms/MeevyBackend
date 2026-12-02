@@ -79,7 +79,7 @@ public class LeaseControllerTest {
 
 
     @Test //Il proprietario ottiene una sessione di modifica
-    void acquireOwner_TestSuccess() throws Exception {
+    void ownerAcquires() throws Exception {
 
         when(leaseService.acquireOwner(CARD_ID))
                 .thenReturn(tokenResponse());
@@ -95,7 +95,7 @@ public class LeaseControllerTest {
 
 
     @Test //Non creiamo una seconda sessione se la flashcard è occupata
-    void acquireOwner_TestAlreadyActive() throws Exception {
+    void rejectsActiveLease() throws Exception {
 
         when(leaseService.acquireOwner(CARD_ID))
                 .thenThrow(new ResponseStatusException(
@@ -112,7 +112,7 @@ public class LeaseControllerTest {
 
 
     @Test //Non otteniamo la sessione di una flashcard inesistente
-    void acquireOwner_TestNotFound() throws Exception {
+    void ownerCardNotFound() throws Exception {
 
         when(leaseService.acquireOwner(CARD_ID))
                 .thenThrow(new FlashcardNotFoundException(CARD_ID));
@@ -127,7 +127,7 @@ public class LeaseControllerTest {
 
 
     @Test //Un Editor ottiene una sessione per la flashcard del gruppo
-    void acquireGroup_TestSuccess() throws Exception {
+    void groupAcquires() throws Exception {
 
         when(leaseService.acquireGroup(GROUP_ID, CARD_ID))
                 .thenReturn(tokenResponse());
@@ -147,7 +147,7 @@ public class LeaseControllerTest {
 
 
     @Test //Un Viewer non può ottenere una sessione di modifica
-    void acquireGroup_TestViewerDenied() throws Exception {
+    void rejectsViewer() throws Exception {
 
         when(leaseService.acquireGroup(GROUP_ID, CARD_ID))
                 .thenThrow(new ResponseStatusException(
@@ -168,7 +168,7 @@ public class LeaseControllerTest {
 
 
     @Test //Rinnoviamo correttamente la sessione di modifica
-    void renew_TestSuccess() throws Exception {
+    void renewsLease() throws Exception {
 
         when(leaseService.renew(CARD_ID, TOKEN))
                 .thenReturn(tokenResponse());
@@ -188,7 +188,7 @@ public class LeaseControllerTest {
 
 
     @Test //Non rinnoviamo una sessione senza il token
-    void renew_TestMissingToken() throws Exception {
+    void rejectsMissingToken() throws Exception {
 
         mockMvc.perform(post(
                         "/flashcards/{cardId}/lease/renew",
@@ -202,7 +202,7 @@ public class LeaseControllerTest {
 
 
     @Test //Liberiamo correttamente la sessione di modifica
-    void release_TestSuccess() throws Exception {
+    void releasesLease() throws Exception {
 
         mockMvc.perform(delete(
                         "/flashcards/{cardId}/lease",
@@ -218,7 +218,7 @@ public class LeaseControllerTest {
 
 
     @Test //Non liberiamo una sessione con un token non valido
-    void release_TestWrongToken() throws Exception {
+    void rejectsWrongToken() throws Exception {
 
         doThrow(new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
@@ -240,7 +240,7 @@ public class LeaseControllerTest {
 
 
     @Test //Il proprietario controlla se la flashcard è occupata
-    void getOwnerStatus_TestActive() throws Exception {
+    void activeOwnerLease() throws Exception {
 
         when(leaseService.getOwnerStatus(CARD_ID))
                 .thenReturn(activeResponse());
@@ -259,7 +259,7 @@ public class LeaseControllerTest {
 
 
     @Test //Non mostriamo l'Editor se modifica da un altro gruppo
-    void getGroupStatus_TestHiddenEditor() throws Exception {
+    void hidesEditor() throws Exception {
 
         FlashcardLeaseResponse response = new FlashcardLeaseResponse(
                 CARD_ID,
@@ -289,7 +289,7 @@ public class LeaseControllerTest {
 
 
     @Test //Un utente esterno non può vedere lo stato della sessione
-    void getGroupStatus_TestNotMember() throws Exception {
+    void rejectsOutsiderStatus() throws Exception {
 
         when(leaseService.getGroupStatus(GROUP_ID, CARD_ID))
                 .thenThrow(new GroupAccessDeniedException(

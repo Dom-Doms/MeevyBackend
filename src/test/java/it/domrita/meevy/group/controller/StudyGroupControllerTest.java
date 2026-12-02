@@ -47,7 +47,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Creazione corretta del gruppo
-    void createGroup_Test() throws Exception {
+    void createsGroup() throws Exception {
 
         StudyGroupRequest request = new StudyGroupRequest(
                 "Basi di Dati",
@@ -86,7 +86,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Recupero dei gruppi personali
-    void getAllGroups_Test() throws Exception {
+    void listsGroups() throws Exception {
 
         Instant now = Instant.now();
 
@@ -126,7 +126,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Recupero del gruppo tramite id
-    void getGroupById_Test() throws Exception {
+    void getsGroup() throws Exception {
 
         Long groupId = 10L;
 
@@ -154,7 +154,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Modifica corretta del gruppo
-    void updateGroup_Test() throws Exception {
+    void updatesGroup() throws Exception {
 
         Long groupId = 10L;
 
@@ -193,7 +193,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Eliminazione corretta del gruppo
-    void deleteGroup_Test() throws Exception {
+    void deletesGroup() throws Exception {
 
         Long groupId = 10L;
 
@@ -206,7 +206,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Recupero dei membri del gruppo
-    void getMembers_Test() throws Exception {
+    void listsMembers() throws Exception {
 
         Long groupId = 10L;
 
@@ -246,7 +246,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Modifica del ruolo di un membro
-    void updateMemberRole_Test() throws Exception {
+    void updatesRole() throws Exception {
 
         Long groupId = 10L;
         Long memberId = 2L;
@@ -287,7 +287,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Rimozione di un membro
-    void removeMember_Test() throws Exception {
+    void removesMember() throws Exception {
 
         Long groupId = 10L;
         Long memberId = 2L;
@@ -305,7 +305,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Abbandono del gruppo
-    void leaveGroup_Test() throws Exception {
+    void leavesGroup() throws Exception {
 
         Long groupId = 10L;
 
@@ -318,7 +318,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Trasferimento della proprietà
-    void transferOwnership_Test() throws Exception {
+    void transfersOwnership() throws Exception {
 
         Long groupId = 10L;
         Long newOwnerId = 2L;
@@ -345,7 +345,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Gruppo inesistente o non accessibile
-    void getGroupById_GroupNotFound() throws Exception {
+    void groupNotFound() throws Exception {
 
         Long groupId = 10L;
 
@@ -363,7 +363,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Membro non appartenente al gruppo
-    void removeMember_MemberNotFound() throws Exception {
+    void memberNotFound() throws Exception {
 
         Long groupId = 10L;
         Long memberId = 2L;
@@ -387,7 +387,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Operazione senza permessi
-    void deleteGroup_AccessDenied() throws Exception {
+    void rejectsDelete() throws Exception {
 
         Long groupId = 10L;
 
@@ -406,7 +406,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Tentativo di assegnare direttamente OWNER
-    void updateMemberRole_InvalidRole() throws Exception {
+    void rejectsInvalidRole() throws Exception {
 
         Long groupId = 10L;
         Long memberId = 2L;
@@ -442,7 +442,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //OWNER non può abbandonare il gruppo
-    void leaveGroup_OwnerCannotLeave() throws Exception {
+    void rejectsOwnerExit() throws Exception {
 
         Long groupId = 10L;
 
@@ -460,7 +460,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Trasferimento della proprietà a se stessi
-    void transferOwnership_InvalidTransfer() throws Exception {
+    void rejectsTransfer() throws Exception {
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -494,7 +494,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Nome del gruppo vuoto
-    void createGroup_BlankName() throws Exception {
+    void rejectsBlankName() throws Exception {
 
         mockMvc.perform(post("/groups")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -517,7 +517,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Nome con più di 150 caratteri
-    void createGroup_NameTooLong() throws Exception {
+    void rejectsLongName() throws Exception {
 
         String name = "a".repeat(151);
 
@@ -542,7 +542,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Descrizione con più di 500 caratteri
-    void updateGroup_DescriptionTooLong() throws Exception {
+    void rejectsLongDescription() throws Exception {
 
         Long groupId = 10L;
 
@@ -569,7 +569,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Ruolo mancante
-    void updateMemberRole_MissingRole() throws Exception {
+    void rejectsMissingRole() throws Exception {
 
         Long groupId = 10L;
         Long memberId = 2L;
@@ -596,7 +596,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Ruolo non presente nell'enum
-    void updateMemberRole_UnknownRole() throws Exception {
+    void rejectsUnknownRole() throws Exception {
 
         Long groupId = 10L;
         Long memberId = 2L;
@@ -622,7 +622,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Id del nuovo proprietario mancante
-    void transferOwnership_MissingUserId() throws Exception {
+    void rejectsMissingUserId() throws Exception {
 
         Long groupId = 10L;
 
@@ -644,7 +644,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //Id del nuovo proprietario non positivo
-    void transferOwnership_InvalidUserId() throws Exception {
+    void rejectsInvalidUserId() throws Exception {
 
         Long groupId = 10L;
 
@@ -668,7 +668,7 @@ public class StudyGroupControllerTest {
 
 
     @Test //JSON malformato
-    void createGroup_InvalidJson() throws Exception {
+    void rejectsBadJson() throws Exception {
 
         mockMvc.perform(post("/groups")
                         .contentType(MediaType.APPLICATION_JSON)

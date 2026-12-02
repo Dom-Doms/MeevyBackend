@@ -19,7 +19,7 @@ public class GroupInvitationTest {
 
 
     @Test //Creazione corretta dell'invito
-    void createInvitation_Test(){
+    void createsInvite(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -55,7 +55,7 @@ public class GroupInvitationTest {
 
 
     @Test //Invito non ancora scaduto
-    void isExpired_ValidInvitation(){
+    void validInvite(){
 
         GroupInvitation invitation = createInvitation();
 
@@ -65,7 +65,7 @@ public class GroupInvitationTest {
 
 
     @Test //Invito scaduto
-    void isExpired_ExpiredInvitation(){
+    void expiredInvite(){
 
         GroupInvitation invitation = createInvitation();
 
@@ -74,7 +74,7 @@ public class GroupInvitationTest {
 
 
     @Test //L'invito scade esattamente alla data di scadenza
-    void isExpired_ExactExpiration(){
+    void expiresAtBoundary(){
 
         GroupInvitation invitation = createInvitation();
 
@@ -83,7 +83,7 @@ public class GroupInvitationTest {
 
 
     @Test //Utilizzo corretto dell'invito
-    void markAsUsed_Test(){
+    void usesInvite(){
 
         GroupInvitation invitation = createInvitation();
 
@@ -108,7 +108,7 @@ public class GroupInvitationTest {
 
 
     @Test //Tentativo di utilizzare due volte lo stesso invito
-    void markAsUsed_AlreadyUsed(){
+    void rejectsUsedInvite(){
 
         GroupInvitation invitation = createInvitation();
 
@@ -145,7 +145,7 @@ public class GroupInvitationTest {
 
 
     @Test //Tentativo di utilizzare un invito scaduto
-    void markAsUsed_ExpiredInvitation(){
+    void rejectsExpiredInvite(){
 
         GroupInvitation invitation = createInvitation();
 
@@ -168,7 +168,7 @@ public class GroupInvitationTest {
 
 
     @Test //Tentativo di utilizzare l'invito prima della creazione
-    void markAsUsed_BeforeCreation(){
+    void rejectsEarlyUse(){
 
         GroupInvitation invitation = createInvitation();
 

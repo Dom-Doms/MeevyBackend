@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 public class FlashcardTest {
 
     @Test //Creazione corretta dell'oggetto flashcard
-    void createFlashcard_Test(){
+    void createsCard(){
 
         User user = mock(User.class);
         Subject subject = mock(Subject.class);
@@ -39,7 +39,7 @@ public class FlashcardTest {
     }
 
     @Test //Modifica del contenuto della flashcard
-    void updateContent_Test(){
+    void updatesContent(){
 
         User user = mock(User.class);
         Subject subject = mock(Subject.class);
@@ -68,7 +68,7 @@ public class FlashcardTest {
     }
 
     @Test //Impostazione delle date alla creazione
-    void onCreate_Test(){
+    void setsCreatedAt(){
 
         User user = mock(User.class);
         Subject subject = mock(Subject.class);
@@ -91,7 +91,7 @@ public class FlashcardTest {
     }
 
     @Test //Aggiornamento della data di modifica
-    void onUpdate_Test(){
+    void updatesTimestamp(){
 
         User user = mock(User.class);
         Subject subject = mock(Subject.class);

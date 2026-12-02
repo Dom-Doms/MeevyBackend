@@ -91,7 +91,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Recuperiamo le flashcard condivise con il gruppo
-    void getFlashcards_TestSuccess() throws Exception {
+    void listsCards() throws Exception {
 
         when(shareService.getGroupFlashcards(GROUP_ID))
                 .thenReturn(List.of(
@@ -115,7 +115,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Un gruppo può non avere flashcard condivise
-    void getFlashcards_TestEmptyList() throws Exception {
+    void emptyList() throws Exception {
 
         when(shareService.getGroupFlashcards(GROUP_ID))
                 .thenReturn(List.of());
@@ -130,7 +130,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Un utente esterno non può vedere le flashcard del gruppo
-    void getFlashcards_TestNotMember() throws Exception {
+    void rejectsOutsider() throws Exception {
 
         when(shareService.getGroupFlashcards(GROUP_ID))
                 .thenThrow(new GroupAccessDeniedException(
@@ -147,7 +147,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Recuperiamo una singola flashcard del gruppo
-    void getFlashcard_TestSuccess() throws Exception {
+    void getsCard() throws Exception {
 
         when(shareService.getGroupFlashcard(GROUP_ID, CARD_ID))
                 .thenReturn(response(CARD_ID, false, true));
@@ -173,7 +173,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Non recuperiamo una flashcard inesistente
-    void getFlashcard_TestNotFound() throws Exception {
+    void cardNotFound() throws Exception {
 
         when(shareService.getGroupFlashcard(GROUP_ID, CARD_ID))
                 .thenThrow(new FlashcardNotFoundException(CARD_ID));
@@ -192,7 +192,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Modifica corretta di una flashcard condivisa
-    void updateFlashcard_TestSuccess() throws Exception {
+    void updatesCard() throws Exception {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -235,7 +235,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Non accettiamo una domanda vuota
-    void updateFlashcard_TestInvalidQuestion() throws Exception {
+    void rejectsInvalidQuestion() throws Exception {
 
         String request = """
                 {
@@ -263,7 +263,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Non modifichiamo una versione vecchia della flashcard
-    void updateFlashcard_TestOldVersion() throws Exception {
+    void rejectsOldVersion() throws Exception {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -293,7 +293,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Un Viewer non può modificare la flashcard
-    void updateFlashcard_TestViewerDenied() throws Exception {
+    void rejectsViewerUpdate() throws Exception {
 
         FlashcardUpdateRequest request = new FlashcardUpdateRequest(
                 "Nuova domanda",
@@ -323,7 +323,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Duplichiamo una flashcard in una materia personale
-    void duplicateFlashcard_TestSuccess() throws Exception {
+    void duplicatesCard() throws Exception {
 
         FlashcardDuplicateRequest request =
                 new FlashcardDuplicateRequest(SUBJECT_ID);
@@ -364,7 +364,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Non duplichiamo in una materia con id non valido
-    void duplicateFlashcard_TestInvalidSubject() throws Exception {
+    void rejectsInvalidSubject() throws Exception {
 
         String request = """
                 {
@@ -389,7 +389,7 @@ public class GroupFlashcardControllerTest {
 
 
     @Test //Non duplichiamo in una materia inesistente
-    void duplicateFlashcard_TestSubjectNotFound() throws Exception {
+    void rejectsMissingSubject() throws Exception {
 
         FlashcardDuplicateRequest request =
                 new FlashcardDuplicateRequest(SUBJECT_ID);

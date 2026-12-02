@@ -152,7 +152,7 @@ public class InvitationConcurrencyTest {
 
 
     @Test //Due utenti tentano di utilizzare contemporaneamente lo stesso invito
-    void acceptInvitation_ConcurrentSameToken() throws Exception {
+    void concurrentSameToken() throws Exception {
 
         GroupInvitationResponse invitation =
                 createInvitation();
@@ -201,7 +201,7 @@ public class InvitationConcurrencyTest {
 
 
     @Test //Lo stesso utente usa due inviti diversi dello stesso gruppo
-    void acceptInvitation_ConcurrentDifferentTokens() throws Exception {
+    void concurrentDifferentTokens() throws Exception {
 
         GroupInvitationResponse invitation1 =
                 createInvitation();
@@ -276,7 +276,7 @@ public class InvitationConcurrencyTest {
 
 
     @Test //Il rollback annulla sia l'iscrizione sia il consumo dell'invito
-    void acceptInvitation_TransactionRollback(){
+    void rollsBackAcceptance(){
 
         GroupInvitationResponse invitation =
                 createInvitation();

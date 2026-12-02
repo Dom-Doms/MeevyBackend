@@ -139,7 +139,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Il proprietario ottiene una nuova sessione di modifica
-    void acquireOwner_TestSuccess() {
+    void ownerAcquires() {
 
         bloccaCard();
         preparaOwner();
@@ -173,7 +173,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Un utente non può ottenere la sessione di una flashcard altrui
-    void acquireOwner_TestNotOwner() {
+    void rejectsNonOwner() {
 
         bloccaCard();
 
@@ -190,7 +190,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Non creiamo una seconda sessione mentre una è attiva
-    void acquireOwner_TestAlreadyActive() {
+    void rejectsActiveLease() {
 
         bloccaCard();
         preparaOwner();
@@ -218,7 +218,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Una sessione scaduta può essere sostituita
-    void acquireOwner_TestExpiredLease() {
+    void reusesExpiredLease() {
 
         bloccaCard();
         preparaOwner();
@@ -256,7 +256,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Un Editor può ottenere la sessione della flashcard condivisa
-    void acquireGroup_TestEditorSuccess() {
+    void editorAcquires() {
 
         preparaGruppo();
 
@@ -290,7 +290,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Un Viewer non può ottenere una sessione di modifica
-    void acquireGroup_TestViewerDenied() {
+    void rejectsViewer() {
 
         preparaGruppo();
 
@@ -315,7 +315,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Il proprietario non ha bisogno del permesso Editor
-    void acquireGroup_TestOwnerSuccess() {
+    void groupOwnerAcquires() {
 
         preparaGruppo();
         preparaOwner();
@@ -340,7 +340,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Rinnoviamo una sessione ancora valida
-    void renew_TestSuccess() {
+    void renewsLease() {
 
         bloccaCard();
         preparaOwner();
@@ -365,7 +365,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Non rinnoviamo una sessione scaduta
-    void renew_TestExpiredLease() {
+    void rejectsExpiredRenewal() {
 
         bloccaCard();
         preparaOwner();
@@ -389,7 +389,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Non rinnoviamo una sessione con token sbagliato
-    void renew_TestWrongToken() {
+    void rejectsWrongToken() {
 
         bloccaCard();
 
@@ -412,7 +412,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Il proprietario libera la sessione di modifica
-    void release_TestSuccess() {
+    void releasesLease() {
 
         bloccaCard();
         preparaOwner();
@@ -433,7 +433,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Un altro utente non può liberare la sessione
-    void release_TestOtherUser() {
+    void rejectsForeignRelease() {
 
         bloccaCard();
 
@@ -460,7 +460,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Una flashcard senza sessione risulta libera
-    void getOwnerStatus_TestFree() {
+    void freeOwnerLease() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -476,7 +476,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Non mostriamo l'Editor se appartiene a un altro gruppo
-    void getGroupStatus_TestHiddenEditor() {
+    void hidesEditor() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 
@@ -514,7 +514,7 @@ public class FlashcardLeaseServiceTest {
 
 
     @Test //Un utente esterno non può vedere lo stato della sessione
-    void getGroupStatus_TestNotMember() {
+    void rejectsOutsiderStatus() {
 
         when(currentUser.getCurrentUserId()).thenReturn(USER_ID);
 

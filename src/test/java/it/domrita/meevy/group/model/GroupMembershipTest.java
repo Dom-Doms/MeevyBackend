@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GroupMembershipTest {
 
     @Test //Creazione dell'appartenenza del proprietario
-    void createMembership_OwnerTest(){
+    void createsOwner(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -43,7 +43,7 @@ public class GroupMembershipTest {
 
 
     @Test //Creazione dell'appartenenza di un membro
-    void createMembership_MemberTest(){
+    void createsMember(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -70,7 +70,7 @@ public class GroupMembershipTest {
 
 
     @Test //Promozione di un membro a moderatore
-    void changeRole_PromoteMember(){
+    void promotesMember(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -99,7 +99,7 @@ public class GroupMembershipTest {
 
 
     @Test //Declassamento di un moderatore
-    void changeRole_DemoteModerator(){
+    void demotesModerator(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -126,7 +126,7 @@ public class GroupMembershipTest {
 
 
     @Test //Assegnazione del ruolo OWNER
-    void changeRole_NewOwner(){
+    void changesOwner(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -153,7 +153,7 @@ public class GroupMembershipTest {
 
 
     @Test //Impostazione della data di ingresso
-    void onCreate_Test(){
+    void setsJoinedAt(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",
@@ -189,7 +189,7 @@ public class GroupMembershipTest {
 
 
     @Test //Il cambio del ruolo non modifica la data di ingresso
-    void changeRole_JoinedAtUnchanged(){
+    void preservesJoinedAt(){
 
         StudyGroup group = new StudyGroup(
                 "Basi di Dati",

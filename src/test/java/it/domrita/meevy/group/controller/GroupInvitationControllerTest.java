@@ -52,7 +52,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Creazione corretta dell'invito
-    void createInvitation_Test() throws Exception {
+    void createsInvite() throws Exception {
 
         Long groupId = 10L;
 
@@ -80,7 +80,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Accettazione corretta dell'invito
-    void acceptInvitation_Test() throws Exception {
+    void acceptsInvite() throws Exception {
 
         GroupInvitationAcceptRequest request =
                 new GroupInvitationAcceptRequest(token);
@@ -115,7 +115,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Creazione di un invito senza permessi
-    void createInvitation_AccessDenied() throws Exception {
+    void rejectsInviteCreation() throws Exception {
 
         Long groupId = 10L;
 
@@ -138,7 +138,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Gruppo inesistente o non accessibile
-    void createInvitation_GroupNotFound() throws Exception {
+    void rejectsMissingGroup() throws Exception {
 
         Long groupId = 10L;
 
@@ -159,7 +159,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Token inesistente
-    void acceptInvitation_InvalidToken() throws Exception {
+    void rejectsInvalidToken() throws Exception {
 
         GroupInvitationAcceptRequest request =
                 new GroupInvitationAcceptRequest(token);
@@ -184,7 +184,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Invito scaduto
-    void acceptInvitation_ExpiredInvitation() throws Exception {
+    void rejectsExpiredInvite() throws Exception {
 
         GroupInvitationAcceptRequest request =
                 new GroupInvitationAcceptRequest(token);
@@ -209,7 +209,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Invito già utilizzato
-    void acceptInvitation_AlreadyUsed() throws Exception {
+    void rejectsUsedInvite() throws Exception {
 
         GroupInvitationAcceptRequest request =
                 new GroupInvitationAcceptRequest(token);
@@ -234,7 +234,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Utente già appartenente al gruppo
-    void acceptInvitation_AlreadyMember() throws Exception {
+    void rejectsExistingMember() throws Exception {
 
         GroupInvitationAcceptRequest request =
                 new GroupInvitationAcceptRequest(token);
@@ -283,7 +283,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //Token con più di 43 caratteri
-    void acceptInvitation_TokenTooLong() throws Exception {
+    void rejectsLongToken() throws Exception {
 
         String longToken = "a".repeat(44);
 
@@ -304,7 +304,7 @@ public class GroupInvitationControllerTest {
 
 
     @Test //JSON malformato
-    void acceptInvitation_InvalidJson() throws Exception {
+    void rejectsBadJson() throws Exception {
 
         mockMvc.perform(post("/group-invitations/accept")
                         .contentType(MediaType.APPLICATION_JSON)

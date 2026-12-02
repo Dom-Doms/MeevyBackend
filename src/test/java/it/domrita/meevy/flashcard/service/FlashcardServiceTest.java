@@ -58,7 +58,7 @@ public class FlashcardServiceTest {
     private FlashcardService flashcardService;
 
     @Test //creazione corretta della flashcard
-    void createFlashcard_testCreationFlashcardSuccess() {
+    void createsCard() {
 
 
         //Prepariamo i dati
@@ -123,7 +123,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //utente inesistente
-    void createFlashcard_UserNotFound(){
+    void rejectsMissingUser(){
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -147,7 +147,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Materia inesistente
-    void createFlashcard_SubjectNotFound(){
+    void rejectsMissingSubject(){
 
         long userId = 1L;
         Long subjectId = 2L;
@@ -170,7 +170,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Recupero flashcard personali
-    void getAllFlashcards_Test() {
+    void listsCards() {
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -217,7 +217,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //nessuna flashcard personale
-    void getAllFlashcards_EmptyListTest() {
+    void emptyList() {
 
         Long userId = 1L;
 
@@ -232,7 +232,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Flashcard senza materia
-    void getAllFlashcards_FlashcardWithoutSubjectTest() {
+    void cardWithoutSubject() {
 
         Long userId = 1L;
         User user = mock(User.class);
@@ -262,7 +262,7 @@ public class FlashcardServiceTest {
 
 
     @Test //Recupero flashcard per materia
-    void getFlashcardBySubjectId_Test() {
+    void listsBySubject() {
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -298,7 +298,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Materia senza flashcard
-    void getFlashcardBySubjectId_EmptyList(){
+    void emptySubject(){
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -319,7 +319,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Materia inesistente
-    void getFlashcardBySubjectId_SubjectNotFound(){
+    void subjectNotFound(){
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -334,7 +334,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Recupero flashcard tramite id
-    void getFlashcardById_Test(){
+    void getsCard(){
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -374,7 +374,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Flashcard inesistente o di un altro utente
-    void getFlashcardById_FlashcardNotFound(){
+    void cardNotFound(){
 
         Long userId = 1L;
         Long flashcardId = 10L;
@@ -388,7 +388,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Modifica corretta della flashcard
-    void updateFlashcard_Test(){
+    void updatesCard(){
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -452,7 +452,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Modifica di una flashcard inesistente
-    void updateFlashcard_FlashcardNotFound(){
+    void updateMissingCard(){
 
         Long userId = 1L;
         Long flashcardId = 10L;
@@ -474,7 +474,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Eliminazione corretta della flashcard
-    void deleteFlashcard_Test(){
+    void deletesCard(){
 
         Long userId = 1L;
         Long flashcardId = 10L;
@@ -502,7 +502,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Eliminazione di una flashcard inesistente
-    void deleteFlashcard_FlashcardNotFound(){
+    void deleteMissingCard(){
 
         Long userId = 1L;
         Long flashcardId = 10L;
@@ -517,7 +517,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Duplicazione corretta della flashcard
-    void duplicateFlashcard_Test(){
+    void duplicatesCard(){
 
         Long userId = 1L;
         Long subjectId = 2L;
@@ -589,7 +589,7 @@ public class FlashcardServiceTest {
     }
 
     @Test //Duplicazione di una flashcard inesistente
-    void duplicateFlashcard_FlashcardNotFound(){
+    void duplicateMissingCard(){
 
         Long userId = 1L;
         Long flashcardId = 10L;

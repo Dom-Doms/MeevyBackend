@@ -63,7 +63,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Recuperiamo gli Editor della flashcard
-    void getEditors_TestSuccess() throws Exception {
+    void listsEditors() throws Exception {
 
         when(editorService.getEditors(CARD_ID, GROUP_ID))
                 .thenReturn(List.of(response()));
@@ -86,7 +86,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Una flashcard può non avere Editor
-    void getEditors_TestEmptyList() throws Exception {
+    void emptyEditors() throws Exception {
 
         when(editorService.getEditors(CARD_ID, GROUP_ID))
                 .thenReturn(List.of());
@@ -105,7 +105,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Non recuperiamo gli Editor di una flashcard inesistente
-    void getEditors_TestFlashcardNotFound() throws Exception {
+    void cardNotFound() throws Exception {
 
         when(editorService.getEditors(CARD_ID, GROUP_ID))
                 .thenThrow(new FlashcardNotFoundException(CARD_ID));
@@ -124,7 +124,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Non recuperiamo Editor da un gruppo inesistente
-    void getEditors_TestGroupNotFound() throws Exception {
+    void groupNotFound() throws Exception {
 
         when(editorService.getEditors(CARD_ID, GROUP_ID))
                 .thenThrow(new GroupNotFoundException(GROUP_ID));
@@ -143,7 +143,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Assegniamo correttamente il permesso Editor
-    void grantEditor_TestSuccess() throws Exception {
+    void grantsEditor() throws Exception {
 
         mockMvc.perform(post(
                         "/flashcards/{cardId}/shares/{groupId}/editors/{userId}",
@@ -160,7 +160,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Non assegniamo due volte lo stesso permesso
-    void grantEditor_TestAlreadyEditor() throws Exception {
+    void alreadyEditor() throws Exception {
 
         doThrow(new ResponseStatusException(
                 HttpStatus.CONFLICT,
@@ -183,7 +183,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Non assegniamo il permesso a un membro inesistente
-    void grantEditor_TestMemberNotFound() throws Exception {
+    void memberNotFound() throws Exception {
 
         doThrow(new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
@@ -206,7 +206,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Il proprietario non deve ricevere il permesso Editor
-    void grantEditor_TestOwner() throws Exception {
+    void rejectsOwnerGrant() throws Exception {
 
         doThrow(new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
@@ -229,7 +229,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Revoca corretta del permesso Editor
-    void revokeEditor_TestSuccess() throws Exception {
+    void revokesEditor() throws Exception {
 
         mockMvc.perform(delete(
                         "/flashcards/{cardId}/shares/{groupId}/editors/{userId}",
@@ -246,7 +246,7 @@ public class FlashcardEditorControllerTest {
 
 
     @Test //Non revochiamo un permesso inesistente
-    void revokeEditor_TestNotFound() throws Exception {
+    void editorNotFound() throws Exception {
 
         doThrow(new ResponseStatusException(
                 HttpStatus.NOT_FOUND,

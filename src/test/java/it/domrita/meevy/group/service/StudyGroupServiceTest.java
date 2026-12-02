@@ -60,7 +60,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Creazione corretta del gruppo
-    void createGroup_TestCreationGroupSuccess(){
+    void createsGroup(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -136,7 +136,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Utente inesistente
-    void createGroup_UserNotFound(){
+    void rejectsMissingUser(){
 
         Long userId = 1L;
 
@@ -164,7 +164,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Recupero dei gruppi personali
-    void getAllGroups_Test(){
+    void listsGroups(){
 
         Long userId = 1L;
 
@@ -217,7 +217,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Utente senza gruppi
-    void getAllGroups_EmptyList(){
+    void emptyGroups(){
 
         Long userId = 1L;
 
@@ -239,7 +239,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Recupero del gruppo tramite id
-    void getGroupById_Test(){
+    void getsGroup(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -275,7 +275,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Gruppo inesistente o utente esterno
-    void getGroupById_GroupNotFound(){
+    void groupNotFound(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -297,7 +297,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Modifica corretta del gruppo
-    void updateGroup_Test(){
+    void updatesGroup(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -345,7 +345,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Modifica da parte di un MEMBER
-    void updateGroup_MemberAccessDenied(){
+    void rejectsMemberUpdate(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -378,7 +378,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Modifica da parte di un MODERATOR
-    void updateGroup_ModeratorAccessDenied(){
+    void rejectsModeratorUpdate(){
 
         StudyGroup group = createGroup(10L);
 
@@ -404,7 +404,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Modifica di un gruppo inesistente
-    void updateGroup_GroupNotFound(){
+    void updateMissingGroup(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -430,7 +430,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Modifica da parte di un utente esterno
-    void updateGroup_ExternalUser(){
+    void rejectsOutsiderUpdate(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -461,7 +461,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Eliminazione corretta del gruppo
-    void deleteGroup_Test(){
+    void deletesGroup(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -483,7 +483,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Eliminazione senza i permessi necessari
-    void deleteGroup_AccessDenied(){
+    void rejectsDelete(){
 
         StudyGroup group = createGroup(10L);
 
@@ -504,7 +504,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Recupero dei membri del gruppo
-    void getMembers_Test(){
+    void listsMembers(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -550,7 +550,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Utente esterno che prova a visualizzare i membri
-    void getMembers_ExternalUser(){
+    void rejectsOutsiderList(){
 
         Long userId = 1L;
         Long groupId = 10L;
@@ -572,7 +572,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Promozione di un membro a moderatore
-    void updateMemberRole_PromoteMember(){
+    void promotesMember(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -607,7 +607,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Declassamento di un moderatore
-    void updateMemberRole_DemoteModerator(){
+    void demotesModerator(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -641,7 +641,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Tentativo di assegnare direttamente OWNER
-    void updateMemberRole_InvalidRole(){
+    void rejectsInvalidRole(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -671,7 +671,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Tentativo di modificare il ruolo dell'OWNER
-    void updateMemberRole_CannotChangeOwner(){
+    void rejectsOwnerRole(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -697,7 +697,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Modifica del ruolo senza permessi
-    void updateMemberRole_AccessDenied(){
+    void rejectsRoleChange(){
 
         Long groupId = 10L;
         Long moderatorId = 1L;
@@ -725,7 +725,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Modifica del ruolo di un utente non iscritto
-    void updateMemberRole_MemberNotFound(){
+    void roleMemberNotFound(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -755,7 +755,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //OWNER rimuove un membro
-    void removeMember_OwnerRemovesMember(){
+    void ownerRemovesMember(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -784,7 +784,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //OWNER rimuove un moderatore
-    void removeMember_OwnerRemovesModerator(){
+    void ownerRemovesModerator(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -812,7 +812,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //MODERATOR rimuove un MEMBER
-    void removeMember_ModeratorRemovesMember(){
+    void moderatorRemovesMember(){
 
         Long groupId = 10L;
         Long moderatorId = 1L;
@@ -840,7 +840,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //MEMBER non può rimuovere altri membri
-    void removeMember_MemberAccessDenied(){
+    void rejectsMemberRemoval(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -868,7 +868,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //MODERATOR non può rimuovere un altro MODERATOR
-    void removeMember_ModeratorCannotRemoveModerator(){
+    void rejectsModeratorRemoval(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -900,7 +900,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Tentativo di rimuovere l'OWNER
-    void removeMember_CannotRemoveOwner(){
+    void rejectsOwnerRemoval(){
 
         Long groupId = 10L;
         Long moderatorId = 1L;
@@ -934,7 +934,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Tentativo di espellere se stessi
-    void removeMember_CannotRemoveSelf(){
+    void rejectsSelfRemoval(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -958,7 +958,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Rimozione di un utente non appartenente al gruppo
-    void removeMember_MemberNotFound(){
+    void removeMissingMember(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -986,7 +986,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //MEMBER abbandona il gruppo
-    void leaveGroup_MemberSuccess(){
+    void memberLeaves(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -1006,7 +1006,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //MODERATOR abbandona il gruppo
-    void leaveGroup_ModeratorSuccess(){
+    void moderatorLeaves(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -1026,7 +1026,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //OWNER non può abbandonare il gruppo
-    void leaveGroup_OwnerCannotLeave(){
+    void rejectsOwnerExit(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -1051,7 +1051,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Utente esterno che prova ad abbandonare il gruppo
-    void leaveGroup_ExternalUser(){
+    void rejectsOutsiderExit(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -1078,7 +1078,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Trasferimento corretto della proprietà
-    void transferOwnership_Test(){
+    void transfersOwnership(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -1137,7 +1137,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Trasferimento della proprietà a un MEMBER
-    void transferOwnership_ToMember(){
+    void transfersToMember(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -1171,7 +1171,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Tentativo di trasferire la proprietà a se stessi
-    void transferOwnership_ToSelf(){
+    void rejectsSelfTransfer(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -1199,7 +1199,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Trasferimento della proprietà senza permessi
-    void transferOwnership_AccessDenied(){
+    void rejectsTransfer(){
 
         Long groupId = 10L;
         Long userId = 1L;
@@ -1231,7 +1231,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Trasferimento della proprietà a un utente non iscritto
-    void transferOwnership_MemberNotFound(){
+    void transferMissingMember(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
@@ -1263,7 +1263,7 @@ public class StudyGroupServiceTest {
 
 
     @Test //Errore durante il flush del vecchio OWNER
-    void transferOwnership_FlushError(){
+    void handlesFlushError(){
 
         Long groupId = 10L;
         Long ownerId = 1L;
