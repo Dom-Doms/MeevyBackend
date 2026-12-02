@@ -46,7 +46,7 @@ class JwtUserIdTest {
     }
 
     @Test
-    void jwtValidoRestituisceIdUtente() {
+    void returnsUserId() {
 
         Jwt jwt = createJwt("42");
 
@@ -60,7 +60,7 @@ class JwtUserIdTest {
     }
 
     @Test
-    void autenticazioneAssenteVieneRifiutata() {
+    void rejectsMissingAuth() {
 
         assertThrows(
                 BadCredentialsException.class,
@@ -69,7 +69,7 @@ class JwtUserIdTest {
     }
 
     @Test
-    void autenticazioneNonJwtVieneRifiutata() {
+    void rejectsNonJwt() {
 
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(
@@ -84,7 +84,7 @@ class JwtUserIdTest {
     }
 
     @Test
-    void jwtSenzaSubjectVieneRifiutato() {
+    void rejectsMissingSubject() {
 
         Jwt jwt = Jwt.withTokenValue("jwt-di-test")
                 .header("alg", "HS256")
@@ -104,7 +104,7 @@ class JwtUserIdTest {
     }
 
     @Test
-    void jwtConSubjectVuotoVieneRifiutato() {
+    void rejectsEmptySubject() {
 
         Jwt jwt = createJwt("   ");
 
@@ -119,7 +119,7 @@ class JwtUserIdTest {
     }
 
     @Test
-    void jwtConSubjectNonNumericoVieneRifiutato() {
+    void rejectsInvalidSubject() {
 
         Jwt jwt = createJwt("utente-abc");
 

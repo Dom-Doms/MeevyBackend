@@ -44,7 +44,7 @@ class RefreshTokenTest {
     }
 
     @Test
-    void creazioneTokenImpostaDatiCorretti() {
+    void createsToken() {
 
         User user = createUser();
 
@@ -63,7 +63,7 @@ class RefreshTokenTest {
     }
 
     @Test
-    void tokenValidoPrimaDellaScadenza() {
+    void validToken() {
 
         RefreshToken token = createToken();
 
@@ -73,7 +73,7 @@ class RefreshTokenTest {
     }
 
     @Test
-    void tokenScadutoNonEUtilizzabile() {
+    void expiredToken() {
 
         RefreshToken token = createToken();
 
@@ -87,7 +87,7 @@ class RefreshTokenTest {
     }
 
     @Test
-    void revocaRendeIlTokenNonUtilizzabile() {
+    void revokedToken() {
 
         RefreshToken token = createToken();
 
@@ -107,7 +107,7 @@ class RefreshTokenTest {
     }
 
     @Test
-    void doppiaRevocaMantieneLaPrimaData() {
+    void repeatedRevoke() {
 
         RefreshToken token = createToken();
 
@@ -128,7 +128,7 @@ class RefreshTokenTest {
     }
 
     @Test
-    void scadenzaNonSuccessivaAllaCreazioneVieneRifiutata() {
+    void rejectsInvalidExpiry() {
 
         User user = createUser();
 
@@ -156,7 +156,7 @@ class RefreshTokenTest {
     }
 
     @Test
-    void datiObbligatoriNullVengonoRifiutati() {
+    void rejectsNullFields() {
 
         User user = createUser();
 

@@ -211,7 +211,7 @@ class AdminServiceTest {
     }
 
     @Test
-    void banRipetutoRestaIdempotente() {
+    void repeatedBan() {
         givenActiveAdmin();
         User target = user(42L, PlatformRole.USER, AccountStatus.BANNED);
         when(userRepository.findById(42L)).thenReturn(Optional.of(target));

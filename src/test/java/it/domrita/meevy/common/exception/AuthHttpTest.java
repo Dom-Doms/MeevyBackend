@@ -136,7 +136,7 @@ class AuthHttpTest {
     }
 
     @Test
-    void jsonNonValidoRestituisce400() throws Exception {
+    void invalidJson() throws Exception {
 
         mockMvc.perform(post("/user/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -152,7 +152,7 @@ class AuthHttpTest {
     }
 
     @Test
-    void erroreVincoloDatabaseRestituisce409()
+    void databaseConflict()
             throws Exception {
 
         when(userService.register(any(RegisterRequest.class)))
@@ -231,7 +231,7 @@ class AuthHttpTest {
     }
 
     @Test
-    void loginSenzaPasswordRestituisce400()
+    void loginMissingPassword()
             throws Exception {
 
         mockMvc.perform(post("/auth/login")
@@ -251,7 +251,7 @@ class AuthHttpTest {
     // ========================================
 
     @Test
-    void refreshValidoRestituisce200() throws Exception {
+    void refreshSuccess() throws Exception {
 
         when(authService.refresh(any()))
                 .thenReturn(new LoginResponse(
@@ -295,7 +295,7 @@ class AuthHttpTest {
     }
 
     @Test
-    void refreshVuotoRestituisce400() throws Exception {
+    void refreshEmpty() throws Exception {
 
         mockMvc.perform(post("/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -314,7 +314,7 @@ class AuthHttpTest {
     // ========================================
 
     @Test
-    void logoutValidoRestituisce204() throws Exception {
+    void logoutSuccess() throws Exception {
 
         mockMvc.perform(post("/auth/logout")
                         .contentType(MediaType.APPLICATION_JSON)

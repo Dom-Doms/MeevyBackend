@@ -62,7 +62,7 @@ class AuthServiceTest {
     // ========================================
 
     @Test
-    void loginValidoGeneraTokenESalvaSessione() {
+    void loginSuccess() {
 
         LoginRequest request =
                 new LoginRequest("  DOM@EXAMPLE.COM  ", "password");
@@ -116,7 +116,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void loginConPasswordErrataVieneRifiutato() {
+    void rejectsWrongPassword() {
 
         LoginRequest request =
                 new LoginRequest("dom@example.com", "errata");
@@ -145,7 +145,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void loginConEmailInesistenteVieneRifiutato() {
+    void rejectsUnknownEmail() {
 
         LoginRequest request =
                 new LoginRequest("unknown@example.com", "password");
@@ -167,7 +167,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void loginConAccountNonAttivoVieneRifiutato() {
+    void rejectsInactiveAccount() {
 
         AccountStatus nonActive = Arrays.stream(
                         AccountStatus.values()
@@ -206,7 +206,7 @@ class AuthServiceTest {
     // ========================================
 
     @Test
-    void refreshValidoRuotaIlToken() {
+    void rotatesToken() {
 
         RefreshRequest request = new RefreshRequest("vecchio");
 
@@ -261,7 +261,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void refreshInesistenteVieneRifiutato() {
+    void rejectsUnknownToken() {
 
         when(tokenService.hashRefreshToken("inesistente"))
                 .thenReturn("hash-inesistente");
@@ -282,7 +282,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void refreshRevocatoOScadutoVieneRifiutato() {
+    void rejectsInvalidToken() {
 
         RefreshToken session = mock(RefreshToken.class);
 
@@ -310,7 +310,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void refreshConAccountNonAttivoVieneRifiutato() {
+    void rejectsInactiveRefresh() {
 
         AccountStatus nonActive = Arrays.stream(
                         AccountStatus.values()
@@ -353,7 +353,7 @@ class AuthServiceTest {
     // ========================================
 
     @Test
-    void logoutRevocaLaSessione() {
+    void revokesSession() {
 
         RefreshToken session = mock(RefreshToken.class);
 
@@ -369,7 +369,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void logoutConTokenInesistenteNonGeneraErrori() {
+    void ignoresUnknownLogout() {
 
         when(tokenService.hashRefreshToken("inesistente"))
                 .thenReturn("hash");
