@@ -543,4 +543,46 @@ class ReportServiceTest {
         verifyNoInteractions(adminService);
     }
 
+    @Test
+    void adminReadsEscalatedReport() {
+        User owner = user(4L);
+
+        Report report = newReport(ReportRoute.OWNER);
+        report.takeInCharge(owner);
+
+        locked(report);
+        member(owner, GroupRole.OWNER);
+
+        // Prima agisce il proprietario, poi l'amministratore.
+        when(currentUserIdProvider.getCurrentUserId())
+                .thenReturn(owner.getId(), admin.getId(), admin.getId());
+
+        when(userRepository.findById(owner.getId()))
+                .thenReturn(Optional.of(owner));
+
+        when(userRepository.findById(admin.getId()))
+                .thenReturn(Optional.of(admin));
+
+        when(reportRepository.findById(90L))
+                .thenReturn(Optional.of(report));
+
+        // Il proprietario inoltra la segnalazione.
+        service.escalate(
+                90L,
+                new ReportNoteRequest("Richiede intervento amministrativo")
+        );
+
+        assertEquals(ReportRoute.ADMIN, report.getRoute());
+        assertEquals(ReportStatus.ESCALATED, report.getStatus());
+
+        // L'amministratore deve poter aprire il dettaglio.
+        ReportResponse result = service.getReport(90L);
+
+        assertEquals(ReportRoute.ADMIN, result.route());
+        assertEquals(ReportStatus.ESCALATED, result.status());
+
+        // Deve poter consultare anche lo storico.
+        assertDoesNotThrow(() -> service.getHistory(90L));
+    }
+
 }
