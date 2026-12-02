@@ -1,5 +1,5 @@
 package it.domrita.meevy.report.service;
-
+import it.domrita.meevy.admin.service.AdminService;
 import it.domrita.meevy.auth.repository.CurrentUserIdProvider;
 import it.domrita.meevy.chat.model.GroupMessage;
 import it.domrita.meevy.chat.repository.GroupMessageRepository;
@@ -53,6 +53,9 @@ public class ReportService {
 
     // Riutilizziamo l'espulsione già implementata.
     private final StudyGroupService studyGroupService;
+
+    // Riutilizza la gestione amministrativa degli account.
+    private final AdminService adminService;
 
     // --------------------------------------------------
     // CREAZIONE
@@ -538,10 +541,54 @@ public class ReportService {
                     targetUserId
             );
 
+
             saveHistory(
                     report,
                     moderator,
                     ReportHistoryAction.MEMBER_REMOVED,
+                    report.getStatus(),
+                    report.getStatus(),
+                    note
+            );
+
+        } else if (request.action() == ReportResolutionAction.BAN_USER) {
+
+            // Il ban è consentito soltanto per segnalazioni
+            // amministrative contro utenti o loro messaggi.
+            if (report.getRoute() != ReportRoute.ADMIN
+                    || report.getTargetUser() == null
+                    || (report.getTargetType() != ReportTargetType.USER
+                    && report.getTargetType() != ReportTargetType.MESSAGE)) {
+
+                throw badRequest(
+                        "Ban non consentito per questa segnalazione."
+                );
+            }
+
+            requireAdmin(moderator);
+
+            User targetUser = report.getTargetUser();
+
+            // Evita di applicare nuovamente il ban
+            // a un account già bloccato.
+            if (targetUser.getAccountStatus() != AccountStatus.ACTIVE) {
+                throw conflict(
+                        "L'account non è attivo."
+                );
+            }
+
+            // Riutilizza la gestione amministrativa:
+            // ban dell'account e revoca dei refresh token.
+            adminService.updateUserStatus(
+                    targetUser.getId(),
+                    AccountStatus.BANNED
+            );
+
+            // Registra la sanzione nello storico.
+            saveHistory(
+                    report,
+                    moderator,
+                    ReportHistoryAction.USER_BANNED,
                     report.getStatus(),
                     report.getStatus(),
                     note
