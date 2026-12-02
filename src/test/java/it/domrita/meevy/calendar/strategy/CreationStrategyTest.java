@@ -50,7 +50,7 @@ class CreationStrategyTest {
 
 
     @Test
-    void presencePersistsEventBeforeAutoEnrollment() {
+    void savesBeforeEnrollment() {
         when(eventRepository.saveAndFlush(any(GroupCalendarEvent.class)))
                 .thenAnswer(invocation -> {
                     GroupCalendarEvent e = invocation.getArgument(0);
@@ -80,7 +80,7 @@ class CreationStrategyTest {
 
 
     @Test
-    void presenceRejectsMissingLocationAndInvalidLimit() {
+    void rejectsInvalidPresence() {
         assertThrows(IllegalArgumentException.class, () -> presence.create(group, creator,
                 request(EventType.IN_PRESENCE_SESSION, null, 2)));
         assertThrows(IllegalArgumentException.class, () -> presence.create(group, creator,
@@ -89,7 +89,7 @@ class CreationStrategyTest {
     }
 
     @Test
-    void presenceRejectsAlreadyFinishedSession() {
+    void rejectsFinishedSession() {
         EventRequest expired = new EventRequest(EventType.IN_PRESENCE_SESSION,
                 "Studio", null, "Biblioteca", Instant.now().minusSeconds(7200),
                 Instant.now().minusSeconds(3600), 2);
@@ -100,7 +100,7 @@ class CreationStrategyTest {
     }
 
     @Test
-    void presenceAllowsStartedButNotFinishedSession() {
+    void allowsStartedSession() {
         EventRequest ongoing = new EventRequest(EventType.IN_PRESENCE_SESSION,
                 "Studio", null, "Biblioteca", Instant.now().minusSeconds(600),
                 Instant.now().plusSeconds(3600), 2);

@@ -21,7 +21,7 @@ class GroupEventParticipantTest {
     }
 
     @Test
-    void createsCompositeIdAndJoinedStatus() {
+    void createsParticipant() {
         GroupEventParticipant p = joined();
         assertEquals(Long.valueOf(CalendarTestData.EVENT_ID), p.getId().getEventId());
         assertEquals(Long.valueOf(CalendarTestData.MEMBER_ID), p.getId().getUserId());
@@ -37,7 +37,7 @@ class GroupEventParticipantTest {
 
 
     @Test
-    void rejectsEntitiesWithoutDatabaseIds() {
+    void rejectsMissingIds() {
         User unsaved = new User("fresh@example.com", "hash", "Nome", "Cognome");
         assertThrows(IllegalArgumentException.class, () -> new GroupEventParticipant(event, unsaved, joinedAt));
         GroupCalendarEvent unsavedEvent = new GroupCalendarEvent(
@@ -47,7 +47,7 @@ class GroupEventParticipantTest {
     }
 
     @Test
-    void leavingReleasesPlaceAndRecordsTime() {
+    void leavesSession() {
         GroupEventParticipant p = joined();
         Instant exit = joinedAt.plusSeconds(60);
         p.leave(exit);
@@ -59,7 +59,7 @@ class GroupEventParticipantTest {
     }
 
     @Test
-    void removalRecordsPermanentRemovedStatus() {
+    void removesParticipant() {
         GroupEventParticipant p = joined();
         Instant exit = joinedAt.plusSeconds(10);
         p.remove(exit);
@@ -80,7 +80,7 @@ class GroupEventParticipantTest {
     }
 
     @Test
-    void voluntarilyLeftParticipantCanRejoin() {
+    void rejoinsSession() {
         GroupEventParticipant p = joined();
         p.leave(joinedAt.plusSeconds(10));
         Instant rejoinedAt = joinedAt.plusSeconds(60);
@@ -100,7 +100,7 @@ class GroupEventParticipantTest {
     }
 
     @Test
-    void compositeKeyUsesBothIdentifiers() {
+    void checksCompositeKey() {
         ParticipantId first = new ParticipantId(1L, 2L);
         assertEquals(first, new ParticipantId(1L, 2L));
         assertNotEquals(first, new ParticipantId(2L, 2L));

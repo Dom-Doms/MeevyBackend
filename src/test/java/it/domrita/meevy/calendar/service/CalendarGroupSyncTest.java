@@ -67,7 +67,7 @@ class CalendarGroupSyncTest {
     }
 
     @Test
-    void removingMemberFreesPlacesBeforeDeletingMembership() {
+    void removalFreesPlaces() {
         prepareMember(GroupRole.OWNER);
         GroupMembership target = CalendarTestData.membership(group,
                 CalendarTestData.user(MEMBER_ID), GroupRole.MEMBER);
@@ -82,7 +82,7 @@ class CalendarGroupSyncTest {
     }
 
     @Test
-    void memberLeavingFreesPlacesBeforeDeletion() {
+    void leavingFreesPlaces() {
         prepareMember(GroupRole.MEMBER);
         GroupMembership membership = membershipRepository
                 .findByGroup_IdAndUser_Id(GROUP_ID, CREATOR_ID).orElseThrow();
@@ -94,14 +94,14 @@ class CalendarGroupSyncTest {
     }
 
     @Test
-    void ownerCannotLeaveAndDoesNotTouchSessions() {
+    void rejectsOwnerExit() {
         prepareMember(GroupRole.OWNER);
         assertThrows(OwnerCannotLeaveException.class, () -> service.leaveGroup(GROUP_ID));
         verifyNoInteractions(participantService);
     }
 
     @Test
-    void ordinaryMemberCannotExpelAndDoesNotTouchSessions() {
+    void rejectsMemberExpulsion() {
         prepareMember(GroupRole.MEMBER);
         assertThrows(GroupAccessDeniedException.class,
                 () -> service.removeMember(GROUP_ID, MEMBER_ID));
@@ -109,7 +109,7 @@ class CalendarGroupSyncTest {
     }
 
     @Test
-    void moderatorCannotExpelOtherModeratorAndDoesNotTouchSessions() {
+    void rejectsModeratorExpulsion() {
         prepareMember(GroupRole.MODERATOR);
         when(membershipRepository.findByGroup_IdAndUser_Id(GROUP_ID, MEMBER_ID))
                 .thenReturn(Optional.of(CalendarTestData.membership(group,

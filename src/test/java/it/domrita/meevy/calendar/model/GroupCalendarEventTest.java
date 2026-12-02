@@ -27,7 +27,7 @@ class GroupCalendarEventTest {
 
 
     @Test
-    void createsPresenceWithPlaceAndCapacity() {
+    void createsPresence() {
         GroupCalendarEvent event = create(EventType.IN_PRESENCE_SESSION,
                 "Studio", "Appunti", "  Aula 2  ", start, end, 4);
         assertEquals("Aula 2", event.getLocation());
@@ -35,7 +35,7 @@ class GroupCalendarEventTest {
     }
 
     @Test
-    void createsPomodoroOnlyWithCapacity() {
+    void createsPomodoro() {
         GroupCalendarEvent event = create(EventType.POMODORO_SESSION,
                 "Focus", null, null, start, end, 3);
         assertEquals(EventType.POMODORO_SESSION, event.getType());
@@ -47,7 +47,7 @@ class GroupCalendarEventTest {
 
 
     @Test
-    void enforcesFieldsByEventType() {
+    void validatesEventFields() {
         assertThrows(IllegalArgumentException.class, () -> create(EventType.IN_PRESENCE_SESSION,
                 "Presenza", null, null, start, end, 2));
         assertThrows(IllegalArgumentException.class, () -> create(EventType.IN_PRESENCE_SESSION,
@@ -61,7 +61,7 @@ class GroupCalendarEventTest {
     }
 
     @Test
-    void updatesAllowedDetailsButNotEventType() {
+    void updatesDetails() {
         GroupCalendarEvent event = create(EventType.IN_PRESENCE_SESSION,
                 "Prima", "a", "Aula", start, end, 4);
         event.updateDetails("  Dopo  ", "b", "  Biblioteca ", start.plusSeconds(60),

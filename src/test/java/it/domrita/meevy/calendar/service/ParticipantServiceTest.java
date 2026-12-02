@@ -88,7 +88,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void joinsAvailablePresenceSession() {
+    void joinsSession() {
         authorized(GroupRole.MEMBER);
         when(participantRepository.findByEvent_IdAndUser_Id(EVENT_ID, CREATOR_ID))
                 .thenReturn(Optional.empty());
@@ -107,7 +107,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void joiningTwiceReturnsExistingParticipationWithoutCountingAgain() {
+    void joinsTwice() {
         authorized(GroupRole.MEMBER);
         GroupEventParticipant existing = CalendarTestData.participant(session, user);
         when(participantRepository.findByEvent_IdAndUser_Id(EVENT_ID, CREATOR_ID))
@@ -118,7 +118,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void removedUserCannotRejoin() {
+    void rejectsRemovedUser() {
         authorized(GroupRole.MEMBER);
         GroupEventParticipant removed = CalendarTestData.participant(session, user);
         removed.remove(Instant.now());
@@ -129,7 +129,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void voluntarilyLeftMemberCanRejoinIfPlacesRemain() {
+    void rejoinsSession() {
         authorized(GroupRole.MEMBER);
         GroupEventParticipant left = CalendarTestData.participant(session, user);
         left.leave(Instant.now());
@@ -146,7 +146,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void rejectsWhenSessionIsFull() {
+    void rejectsFullSession() {
         authorized(GroupRole.MEMBER);
         when(participantRepository.findByEvent_IdAndUser_Id(EVENT_ID, CREATOR_ID))
                 .thenReturn(Optional.empty());
@@ -157,7 +157,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void cannotJoinAlreadyFinishedSession() {
+    void rejectsFinishedSession() {
         session = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, user,
                 Instant.now().minusSeconds(7200), Instant.now().minusSeconds(3600));
         authorized(GroupRole.MEMBER);
@@ -168,7 +168,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void canJoinAlreadyStartedSessionBeforeItsEnd() {
+    void joinsStartedSession() {
         session = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, user,
                 Instant.now().minusSeconds(600), Instant.now().plusSeconds(3600));
         authorized(GroupRole.MEMBER);
@@ -182,7 +182,7 @@ class ParticipantServiceTest {
 
 
     @Test
-    void cannotJoinOutsideGroup() {
+    void rejectsOutsider() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
         when(groupRepository.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.of(group));
         when(membershipRepository.findByGroup_IdAndUser_Id(GROUP_ID, CREATOR_ID))
@@ -192,14 +192,14 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void cannotJoinMissingGroup() {
+    void rejectsMissingGroup() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
         when(groupRepository.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.empty());
         assertThrows(GroupNotFoundException.class, () -> service.join(GROUP_ID, EVENT_ID));
     }
 
     @Test
-    void cannotJoinMissingEvent() {
+    void rejectsMissingEvent() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
         when(groupRepository.findByIdForUpdate(GROUP_ID)).thenReturn(Optional.of(group));
         when(membershipRepository.findByGroup_IdAndUser_Id(GROUP_ID, CREATOR_ID))
@@ -209,7 +209,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void leavingActiveParticipationMarksItLeft() {
+    void leavesSession() {
         authorized(GroupRole.MEMBER);
         GroupEventParticipant participation = CalendarTestData.participant(session, user);
         when(participantRepository.findByEvent_IdAndUser_Id(EVENT_ID, CREATOR_ID))
@@ -220,7 +220,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void leavingTwiceOrWithoutParticipationIsIdempotent() {
+    void leavingIsIdempotent() {
         authorized(GroupRole.MEMBER);
         when(participantRepository.findByEvent_IdAndUser_Id(EVENT_ID, CREATOR_ID))
                 .thenReturn(Optional.empty());
@@ -228,7 +228,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void leavingAlreadyLeftIsIdempotent() {
+    void ignoresRepeatedExit() {
         authorized(GroupRole.MEMBER);
         GroupEventParticipant participation = CalendarTestData.participant(session, user);
         participation.leave(Instant.now());
@@ -240,7 +240,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void listsOnlyJoinedParticipants() {
+    void listsJoinedParticipants() {
         readonlyAccess();
         GroupEventParticipant participant = CalendarTestData.participant(session, user);
         when(eventRepository.findByIdAndGroup_IdAndDeletedAtIsNull(EVENT_ID, GROUP_ID))
@@ -253,7 +253,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void cannotListParticipantsForMissingOrWrongTypeEvent() {
+    void rejectsInvalidEvent() {
         readonlyAccess();
         when(eventRepository.findByIdAndGroup_IdAndDeletedAtIsNull(EVENT_ID, GROUP_ID))
                 .thenReturn(Optional.empty());
@@ -264,7 +264,7 @@ class ParticipantServiceTest {
 
 
     @Test
-    void outsiderCannotViewParticipants() {
+    void rejectsOutsiderList() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(CREATOR_ID);
         when(membershipRepository.findByGroup_IdAndUser_Id(GROUP_ID, CREATOR_ID))
                 .thenReturn(Optional.empty());
@@ -274,7 +274,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void creatorCanRemoveAnotherParticipant() {
+    void creatorRemovesUser() {
         authorized(GroupRole.MEMBER);
         GroupEventParticipant participant = CalendarTestData.participant(session, CalendarTestData.user(MEMBER_ID));
         when(participantRepository.findByEvent_IdAndUser_Id(EVENT_ID, MEMBER_ID))
@@ -285,7 +285,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void moderatorCanRemoveParticipantEvenWhenNotCreator() {
+    void moderatorRemovesUser() {
         session = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, CalendarTestData.user(MEMBER_ID));
         authorized(GroupRole.MODERATOR);
         GroupEventParticipant participant = CalendarTestData.participant(session, CalendarTestData.user(3L));
@@ -296,7 +296,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void ownerCanModerateEvenWhenNotCreator() {
+    void ownerRemovesUser() {
         session = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, CalendarTestData.user(MEMBER_ID));
         authorized(GroupRole.OWNER);
         GroupEventParticipant participant = CalendarTestData.participant(session, CalendarTestData.user(3L));
@@ -307,7 +307,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void ordinaryMemberCannotRemoveAnotherCreatorsParticipant() {
+    void rejectsMemberRemoval() {
         session = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, CalendarTestData.user(MEMBER_ID));
         authorized(GroupRole.MEMBER);
         assertThrows(GroupAccessDeniedException.class,
@@ -316,13 +316,13 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void cannotRemoveSelfWithModerationEndpoint() {
+    void rejectsSelfRemoval() {
         authorized(GroupRole.MEMBER);
         assertHttp(400, () -> service.remove(GROUP_ID, EVENT_ID, CREATOR_ID));
     }
 
     @Test
-    void removingUnknownParticipantReturnsNotFound() {
+    void rejectsUnknownParticipant() {
         authorized(GroupRole.MEMBER);
         when(participantRepository.findByEvent_IdAndUser_Id(EVENT_ID, MEMBER_ID))
                 .thenReturn(Optional.empty());
@@ -330,7 +330,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void removingAlreadyLeftParticipantDoesNotChangeStatus() {
+    void ignoresLeftParticipant() {
         authorized(GroupRole.MEMBER);
         GroupEventParticipant participant = CalendarTestData.participant(session, CalendarTestData.user(MEMBER_ID));
         participant.leave(Instant.now());
@@ -341,7 +341,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void groupExitReleasesAllJoinedSessions() {
+    void exitReleasesSessions() {
         GroupEventParticipant first = CalendarTestData.participant(session, user);
         GroupCalendarEvent secondEvent = CalendarTestData.event(EventType.IN_PRESENCE_SESSION, user);
         ReflectionTestUtils.setField(secondEvent, "id", EVENT_ID + 1);
@@ -356,7 +356,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void groupExpulsionRemovesAllActiveSessions() {
+    void expulsionRemovesSessions() {
         GroupEventParticipant participant = CalendarTestData.participant(session, user);
         when(participantRepository.findByGroupAndUserAndStatus(GROUP_ID, CREATOR_ID, ParticipantStatus.JOINED))
                 .thenReturn(List.of(participant));
@@ -367,7 +367,7 @@ class ParticipantServiceTest {
     }
 
     @Test
-    void cleanupWithNoParticipationsDoesNothing() {
+    void emptyCleanup() {
         when(participantRepository.findByGroupAndUserAndStatus(GROUP_ID, CREATOR_ID, ParticipantStatus.JOINED))
                 .thenReturn(List.of());
         assertDoesNotThrow(() -> service.leaveGroupSessions(GROUP_ID, CREATOR_ID));

@@ -60,7 +60,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void sendMessage_SavesAuthenticatedUserAndTrimsText() {
+    void savesMessage() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(2L);
         when(studyGroupRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(group));
         when(groupMembershipRepository.existsByGroup_IdAndUser_Id(10L, 2L)).thenReturn(true);
@@ -95,7 +95,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void sendMessage_RejectsBlankOrOversizedTextEvenWithoutController() {
+    void rejectsInvalidText() {
         assertThrows(InvalidGroupMessageException.class,
                 () -> groupMessageService.sendMessage(10L, new GroupMessageRequest(" \n ")));
         assertThrows(InvalidGroupMessageException.class,
@@ -104,7 +104,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void sendMessage_GroupMissing_DoesNotSave() {
+    void rejectsMissingGroup() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(2L);
         when(studyGroupRepository.findByIdForUpdate(10L)).thenReturn(Optional.empty());
 
@@ -114,7 +114,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void sendMessage_NotMember_DoesNotSave() {
+    void rejectsOutsider() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(2L);
         when(studyGroupRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(group));
         when(groupMembershipRepository.existsByGroup_IdAndUser_Id(10L, 2L)).thenReturn(false);
@@ -125,7 +125,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void sendMessage_MissingAuthenticatedUser_DoesNotSave() {
+    void rejectsMissingUser() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(2L);
         when(studyGroupRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(group));
         when(groupMembershipRepository.existsByGroup_IdAndUser_Id(10L, 2L)).thenReturn(true);
@@ -137,7 +137,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void getMessages_ReturnsLatestFirst() {
+    void returnsLatestFirst() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(2L);
         when(groupMembershipRepository.existsByGroup_IdAndUser_Id(10L, 2L)).thenReturn(true);
         GroupMessage message = message(51L, "Secondo");
@@ -155,7 +155,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void getMessages_UsesBeforeIdCursor() {
+    void usesCursor() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(2L);
         when(groupMembershipRepository.existsByGroup_IdAndUser_Id(10L, 2L)).thenReturn(true);
         when(groupMessageRepository.findByGroup_IdAndIdLessThanOrderByIdDesc(
@@ -170,7 +170,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void getMessages_ExternalUserCannotRead() {
+    void rejectsOutsiderRead() {
         when(currentUserIdProvider.getCurrentUserId()).thenReturn(2L);
         when(groupMembershipRepository.existsByGroup_IdAndUser_Id(10L, 2L)).thenReturn(false);
 
@@ -180,7 +180,7 @@ class GroupMessageServiceTest {
     }
 
     @Test
-    void getMessages_RejectsInvalidPagination() {
+    void rejectsInvalidPagination() {
         assertThrows(InvalidGroupMessageException.class,
                 () -> groupMessageService.getMessages(10L, null, 0));
         assertThrows(InvalidGroupMessageException.class,

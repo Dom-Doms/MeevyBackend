@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CalendarDtoTest {
 
     @Test
-    void mapsCalendarEventToResponse() {
+    void mapsEvent() {
         GroupCalendarEvent event = CalendarTestData.event(EventType.IN_PRESENCE_SESSION);
         EventResponse dto = EventResponse.from(event);
         assertEquals(Long.valueOf(20L), dto.id());
@@ -30,7 +30,7 @@ class CalendarDtoTest {
     }
 
     @Test
-    void mapsParticipantToResponse() {
+    void mapsParticipant() {
         GroupCalendarEvent event = CalendarTestData.event(EventType.IN_PRESENCE_SESSION);
         User user = CalendarTestData.user(2L);
         GroupEventParticipant participation = CalendarTestData.participant(event, user);

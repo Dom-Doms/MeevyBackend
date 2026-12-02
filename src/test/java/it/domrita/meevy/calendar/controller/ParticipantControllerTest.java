@@ -38,7 +38,7 @@ class ParticipantControllerTest {
     }
 
     @Test
-    void joinsViaPutMe() throws Exception {
+    void joinsSession() throws Exception {
         when(service.join(10L, 20L)).thenReturn(response(2L));
         mvc.perform(put(BASE + "/me"))
                 .andExpect(status().isOk())
@@ -48,7 +48,7 @@ class ParticipantControllerTest {
     }
 
     @Test
-    void leavesViaDeleteMe() throws Exception {
+    void leavesSession() throws Exception {
         mvc.perform(delete(BASE + "/me")).andExpect(status().isNoContent());
         verify(service).leave(10L, 20L);
         verify(service, never()).remove(anyLong(), anyLong(), anyLong());
@@ -64,13 +64,13 @@ class ParticipantControllerTest {
     }
 
     @Test
-    void moderatorRemovesSpecificUser() throws Exception {
+    void moderatorRemovesUser() throws Exception {
         mvc.perform(delete(BASE + "/3")).andExpect(status().isNoContent());
         verify(service).remove(10L, 20L, 3L);
     }
 
     @Test
-    void outsidersCannotListParticipants() throws Exception {
+    void rejectsOutsider() throws Exception {
         when(service.getParticipants(10L, 20L)).thenThrow(new GroupNotFoundException(10L));
         mvc.perform(get(BASE))
                 .andExpect(status().isNotFound())
@@ -78,7 +78,7 @@ class ParticipantControllerTest {
     }
 
     @Test
-    void ordinaryMemberCannotRemoveSomeone() throws Exception {
+    void rejectsMemberRemoval() throws Exception {
         doThrow(new GroupAccessDeniedException("Non autorizzato"))
                 .when(service).remove(10L, 20L, 3L);
         mvc.perform(delete(BASE + "/3"))
@@ -87,7 +87,7 @@ class ParticipantControllerTest {
     }
 
     @Test
-    void fullSessionReturns409() throws Exception {
+    void rejectsFullSession() throws Exception {
         when(service.join(10L, 20L)).thenThrow(new ResponseStatusException(
                 HttpStatus.CONFLICT, "Posti esauriti"));
         mvc.perform(put(BASE + "/me"))

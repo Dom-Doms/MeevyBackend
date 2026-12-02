@@ -96,7 +96,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void unbanUser() throws Exception {
+    void banUser() throws Exception {
         when(adminService.updateUserStatus(42L, AccountStatus.BANNED)).thenReturn(
                 new AdminUserResponse(
                         42L, "rita@example.com", "Rita", "Rossi",
@@ -115,7 +115,7 @@ class AdminControllerTest {
     }
 
     @Test
-    void patchUnbanInvocaService() throws Exception {
+    void unbanUser() throws Exception {
         when(adminService.updateUserStatus(42L, AccountStatus.ACTIVE)).thenReturn(
                 new AdminUserResponse(
                         42L, "rita@example.com", "Rita", "Rossi",

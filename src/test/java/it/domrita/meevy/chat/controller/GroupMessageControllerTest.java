@@ -43,7 +43,7 @@ class GroupMessageControllerTest {
     }
 
     @Test
-    void sendMessage_Returns201AndMessage() throws Exception {
+    void sendsMessage() throws Exception {
         GroupMessageResponse response = response();
         when(groupMessageService.sendMessage(eq(10L), eq(new GroupMessageRequest("Ciao"))))
                 .thenReturn(response);
@@ -61,7 +61,7 @@ class GroupMessageControllerTest {
     }
 
     @Test
-    void sendMessage_BlankContentReturns400() throws Exception {
+    void rejectsBlankMessage() throws Exception {
         mockMvc.perform(post("/groups/10/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -74,7 +74,7 @@ class GroupMessageControllerTest {
     }
 
     @Test
-    void sendMessage_ContentTooLongReturns400() throws Exception {
+    void rejectsLongMessage() throws Exception {
         mockMvc.perform(post("/groups/10/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"" + "x".repeat(4001) + "\"}"))
@@ -84,7 +84,7 @@ class GroupMessageControllerTest {
     }
 
     @Test
-    void sendMessage_NonMemberReturns404() throws Exception {
+    void rejectsOutsider() throws Exception {
         when(groupMessageService.sendMessage(eq(10L), any(GroupMessageRequest.class)))
                 .thenThrow(new GroupNotFoundException(10L));
 
@@ -98,7 +98,7 @@ class GroupMessageControllerTest {
     }
 
     @Test
-    void getMessages_DefaultLimitIs30() throws Exception {
+    void defaultLimit() throws Exception {
         when(groupMessageService.getMessages(10L, null, 30))
                 .thenReturn(List.of(response()));
 
@@ -109,7 +109,7 @@ class GroupMessageControllerTest {
     }
 
     @Test
-    void getMessages_PassesCursorAndLimit() throws Exception {
+    void passesPagination() throws Exception {
         when(groupMessageService.getMessages(10L, 50L, 20))
                 .thenReturn(List.of());
 
@@ -122,7 +122,7 @@ class GroupMessageControllerTest {
     }
 
     @Test
-    void getMessages_InvalidLimitReturns400() throws Exception {
+    void rejectsInvalidLimit() throws Exception {
         when(groupMessageService.getMessages(10L, null, 101))
                 .thenThrow(new InvalidGroupMessageException("Limite non valido"));
 
